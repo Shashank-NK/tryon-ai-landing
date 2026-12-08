@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TryOn AI lets you see any outfit on yourself before you buy. Upload your photo and a garment, and AI creates the look.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111%27/%3E%3Ccircle cx=%2722%27 cy=%2222%27 r=%274%27 fill=%27%23ff5a1f%27/%3E%3C/svg%3E">
+<title>TryOn AI · Virtual fashion try-on</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hushed, premium fashion launch, editorial not techy
+   IDEA a fitting-room mirror printed as a magazine spread: the product is the mirror
+   PICTURE a tall mirror with a draggable seam, the same person before and after a try-on
+   COLOUR gallery white ground, near-black ink, black showcase band, one ember accent #ff5a1f
+   TYPE Instrument Serif for display, Inter Tight for interface and body
+   LAYOUT laptop: headline column left 5/12, mirror 7/12 bleeding to the right; phone: headline, mirror, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0d0c);--ink:light-dark(#111110,#f3f1ec);--muted:light-dark(#62605b,#a9a59d);--line:light-dark(#e6e4df,#2a2825);--panel:light-dark(#f4f3f0,#171614);--accent:#ff5a1f;--night:#0e0d0c;--serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,112px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,4.4vw,52px)}
+h3{font-size:26px}
+p{margin:0}
+.lede{font-size:17px;color:var(--muted);max-width:34em}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;border:1px solid var(--ink);transition:transform .2s ease,background .2s ease,color .2s ease}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.mirror input:focus-visible+.seam,summary:focus-visible,.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;min-height:64px;padding-inline:max(5vw,16px)}
+.logo{font:400 26px/1 var(--serif);text-decoration:none;letter-spacing:-.02em}
+.logo b{font-weight:400;color:var(--accent)}
+.links{display:flex;gap:24px;margin-inline-start:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--muted)}
+.links a:hover{color:var(--ink)}
+.nav .btn{min-height:40px;padding:0 18px;font-size:14px}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(52px,7.2vw,104px);line-height:.98}
+.hero .copy{display:grid;gap:28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.proof{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
+.proof span{white-space:nowrap}
+.proof b{color:var(--ink);font-weight:500}
+/* mirror */
+.stage{position:relative}
+.mirror{position:relative;aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:var(--panel);touch-action:pan-y}
+.mirror .lay{position:absolute;inset:0}
+.mirror .lay svg{width:100%;height:100%}
+.mirror .after{clip-path:inset(0 0 0 var(--x,50%))}
+.seam{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.seam::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 16l-6 6 6 6M26 16l6 6-6 6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.mirror input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.tag{position:absolute;bottom:18px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#111;font-size:13px;font-weight:500;pointer-events:none}
+.tag.l{left:18px}.tag.r{right:18px}
+.swatch{position:absolute;top:28px;left:-28px;width:132px;padding:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08);display:grid;gap:8px;font-size:13px}
+.swatch svg{border-radius:10px;background:var(--panel)}
+.swatch span{color:var(--muted)}
+.chip{position:absolute;right:-12px;top:42%;padding:10px 14px;border-radius:14px;background:var(--night);color:#f3f1ec;font-size:13px;display:grid;gap:2px}
+.chip b{font-weight:500;color:var(--accent)}
+/* how */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:clamp(32px,5vw,64px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{display:grid;gap:14px}
+.step .pic{aspect-ratio:4/3;border-radius:20px;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+.step .pic svg{width:70%;height:auto}
+.step p{color:var(--muted)}
+.step small{font-size:14px;color:var(--accent);font-weight:500}
+/* showcase */
+.dark{background:var(--night);color:#f3f1ec}
+.dark .lede{color:#a9a59d}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.look{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:20px;overflow:hidden}
+.pair svg{width:100%;height:auto}
+.look .cap{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#a9a59d;border-top:1px solid #2a2825;padding-top:12px}
+.look .cap b{color:#f3f1ec;font-weight:500}
+.note{margin-top:28px;font-size:13px;color:#8d897f}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.feat{padding:28px 28px 32px 0;border-bottom:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.feat:not(:nth-child(3n+1)){padding-left:28px;border-left:1px solid var(--line)}
+.feat svg{width:28px;height:28px;stroke:var(--ink);fill:none;stroke-width:1.5}
+.feat h3{font-size:24px}
+.feat p{color:var(--muted);font-size:15px}
+/* use cases */
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.use{border-radius:28px;padding:clamp(28px,4vw,48px);display:grid;gap:20px;align-content:start}
+.use.a{background:var(--panel)}
+.use.b{background:var(--accent);color:#1a0a03}
+.use ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.use li{display:flex;gap:12px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:10px}
+.use li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:9px}
+.use .btn{justify-self:start}
+.use.b .btn{border-color:#1a0a03}
+.use.b .btn:hover{background:#1a0a03;color:#fff}
+/* gallery */
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rail figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start;display:grid;gap:10px}
+.rail figure svg{border-radius:20px;width:100%;height:auto}
+.rail figcaption{font-size:14px;color:var(--muted)}
+.railnav{display:flex;gap:8px}
+.railnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.railnav button:hover{border-color:var(--ink)}
+/* faq */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px 64px}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-size:18px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:400;font-size:24px;line-height:1;transition:transform .25s ease}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--muted);max-width:42em}
+/* closing + footer */
+.close{text-align:left}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.close h2{font-size:clamp(44px,6vw,84px)}
+.dark .btn{border-color:#f3f1ec}
+.dark .btn.solid{background:#f3f1ec;color:#111}
+.dark .btn.solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+footer{border-top:1px solid #2a2825;background:var(--night);color:#a9a59d;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:32px}
+footer .logo{color:#f3f1ec}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}
+footer a:hover{color:#f3f1ec}
+footer h4{margin:0 0 12px;font:500 14px/1 var(--sans);color:#f3f1ec}
+.legal{grid-column:1/-1;border-top:1px solid #2a2825;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:900px){.links{display:none}.hero .wrap,.faq .wrap,.head{grid-template-columns:minmax(0,1fr)}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat:not(:nth-child(3n+1)){padding-left:0;border-left:0}.feat:nth-child(2n){padding-left:24px;border-left:1px solid var(--line)}.swatch{left:12px}.chip{right:12px}footer .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}footer .brand{grid-column:1/-1}}
+@media(max-width:720px){.steps,.looks,.uses{grid-template-columns:minmax(0,1fr)}.close .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feats{grid-template-columns:minmax(0,1fr)}.feat,.feat:nth-child(2n){padding:24px 0;border-left:0}.swatch{width:104px;top:14px}.chip{top:auto;bottom:64px}.nav .wrap{gap:12px}.mirror{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top">TryOn<b>.</b>AI</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#business">For brands</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn solid" href="#start">Try it now</a>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Your style. Reimagined with AI.</h1>
+      <p class="lede">Experience your favourite outfits before you wear them. Upload your photo, choose an outfit and let AI do the rest.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#start">Try it now</a>
+        <a class="btn ghost" href="#how">Explore how it works</a>
+      </div>
+      <div class="proof">
+        <span><b>Your face</b> and body kept</span>
+        <span><b>Seconds</b> per look</span>
+        <span><b>Private</b> by default</span>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="mirror" id="mirror" style="--x:50%">
+        <div class="lay before" id="before"></div>
+        <div class="lay after" id="after"></div>
+        <span class="tag l">Your photo</span>
+        <span class="tag r">Try-on</span>
+        <div class="seam"></div>
+        <input type="range" id="seam" min="0" max="100" value="50" aria-label="Compare your photo with the try-on result">
+      </div>
+      <div class="swatch" aria-hidden="true"><div id="garment"></div><span>Camel trench, product photo</span></div>
+      <div class="chip" aria-hidden="true"><b>Identity kept</b>Face, pose and build unchanged</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>Three images in, one new look out.</h2>
+      <p class="lede">No studio, no fitting room. Any clear photo of you and any photo of a garment, from a shop page, a flat lay or a model shot.</p>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band dark" id="results">
+  <div class="wrap">
+    <div class="head">
+      <h2>Same person. Different wardrobe.</h2>
+      <p class="lede">Each pair starts from one photo of the wearer. Coats, tailoring, knitwear and dresses, worn the way they would actually fall.</p>
+    </div>
+    <div class="looks" id="looks"></div>
+    <p class="note">Illustrations stand in for real results. They will be replaced by generated try-ons once the integration is tested.</p>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head">
+      <h2>Made for the way you shop.</h2>
+      <p class="lede">The parts that matter when the photo is of you: accuracy, speed, and control over what happens to it afterwards.</p>
+    </div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="band" id="business">
+  <div class="wrap">
+    <div class="head">
+      <h2>For people who dress, and brands that dress them.</h2>
+      <p class="lede">One studio, two accounts. Choose yours when you sign up.</p>
+    </div>
+    <div class="uses">
+      <div class="use a">
+        <h3>For you</h3>
+        <ul>
+          <li>See a jacket on you before you check out</li>
+          <li>Keep every look in a private history</li>
+          <li>Download full-resolution images to share or compare</li>
+          <li>Delete any photo, any time</li>
+        </ul>
+        <a class="btn solid" href="#start">Start trying on</a>
+      </div>
+      <div class="use b">
+        <h3>For brands</h3>
+        <ul>
+          <li>Upload product shots and generate on-model images</li>
+          <li>Organise results by product and collection</li>
+          <li>Skip a reshoot for every colourway</li>
+          <li>One dashboard for your team's generations</li>
+        </ul>
+        <a class="btn ghost" href="#start">Open a business account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="gallery" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>From the fitting room.</h2>
+      <div class="railnav" style="justify-self:end"><button type="button" id="prev" aria-label="Previous looks">←</button><button type="button" id="next" aria-label="Next looks">→</button></div>
+    </div>
+    <div class="rail" id="rail" tabindex="0" aria-label="Example looks"></div>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2>Questions, answered.</h2>
+    <div id="qs"></div>
+  </div>
+</section>
+
+<section class="band dark close" id="start">
+  <div class="wrap">
+    <h2>Your next outfit is one upload away.</h2>
+    <div class="ctas"><a class="btn solid" href="#top">Create a free account</a><a class="btn ghost" href="#how">See how it works</a></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:48px 32px">
+  <div class="wrap">
+    <div class="brand" style="display:grid;gap:12px;align-content:start"><a class="logo" href="#top">TryOn<b>.</b>AI</a><p>Virtual try-on for shoppers and fashion brands.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#results">Results</a></li><li><a href="#features">Features</a></li></ul></div>
+    <div><h4>Accounts</h4><ul><li><a href="#business">For you</a></li><li><a href="#business">For brands</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li>hello@tryonai.example</li><li>Bengaluru, India</li></ul></div>
+    <div class="legal"><span>© 2026 TryOn AI</span><span>Contact details are sample text</span></div>
+  </div>
+</footer>
+
+<script>
+{
+const SKIN='#c99a7a',HAIR='#2a1d17';
+const garmentShape=(k,c,d)=>{
+  const hem={coat:404,blazer:326,knit:304,dress:392}[k];
+  const w=k==='dress'?0:1;
+  let s=`<path d="M98 150 Q150 134 202 150 L${k==='dress'?206:220} ${k==='dress'?200:236} L206 240 L${k==='coat'?212:204} ${hem} L${k==='coat'?88:96} ${hem} L94 240 L${k==='dress'?94:80} ${k==='dress'?200:236} Z" fill="${c}"/>`;
+  s+=`<path d="M150 150 L150 ${hem}" stroke="${d}" stroke-width="1.5" opacity=".5"/>`;
+  if(w)s+=`<path d="M100 152 Q80 200 82 322 L104 324 Q104 250 112 196 Z" fill="${c}"/><path d="M200 152 Q220 200 218 322 L196 324 Q196 250 188 196 Z" fill="${c}"/><path d="M104 324 Q104 250 112 196" stroke="${d}" stroke-width="2" fill="none" opacity=".55"/><path d="M196 324 Q196 250 188 196" stroke="${d}" stroke-width="2" fill="none" opacity=".55"/>`;
+  if(k==='coat'||k==='blazer')s+=`<path d="M132 148 L150 222 L168 148 L178 152 L156 238 L150 238 L144 238 L122 152 Z" fill="${d}" opacity=".35"/>`;
+  if(k==='coat')s+=`<rect x="92" y="272" width="116" height="12" fill="${d}" opacity=".45"/><rect x="142" y="270" width="16" height="16" rx="2" fill="none" stroke="${d}" stroke-width="2"/>`;
+  if(k==='blazer')s+=`<circle cx="156" cy="262" r="3" fill="${d}"/><circle cx="156" cy="290" r="3" fill="${d}"/>`;
+  if(k==='knit'){for(let y=172;y<300;y+=10)s+=`<path d="M100 ${y} H200" stroke="${d}" opacity=".22"/>`;s+=`<rect x="94" y="292" width="112" height="12" fill="${d}" opacity=".3"/>`}
+  if(k==='dress')s+=`<path d="M132 150 Q150 176 168 150" stroke="${d}" stroke-width="2" fill="none"/>`;
+  return s};
+const figure=(g,bg)=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="l${bg.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${bg}" stop-opacity=".78"/></linearGradient></defs>
+<rect width="300" height="400" fill="${bg}"/><ellipse cx="150" cy="396" rx="120" ry="10" fill="#000" opacity=".08"/>
+<path d="M114 300 L110 400 L146 400 L150 322 L154 400 L190 400 L186 300 Z" fill="#46597a"/><path d="M150 322 L150 400" stroke="#33445f" stroke-width="2"/>
+<path d="M100 150 Q150 136 200 150 L214 230 L196 236 L192 312 L108 312 L104 236 L86 230 Z" fill="#f1efea"/><path d="M104 236 L108 312 L122 312 L116 236 Z" fill="#000" opacity=".05"/>
+<path d="M88 228 Q80 280 92 330 L106 328 Q100 280 104 236 Z" fill="${SKIN}"/><path d="M212 228 Q220 280 208 330 L194 328 Q200 280 196 236 Z" fill="${SKIN}"/>
+<rect x="138" y="112" width="24" height="36" rx="8" fill="${SKIN}"/><path d="M138 140 Q150 150 162 140 L162 148 Q150 154 138 148 Z" fill="#000" opacity=".1"/>
+<path d="M116 86 Q112 132 124 154 L136 150 Q126 120 128 90 Z" fill="${HAIR}"/><path d="M184 86 Q188 132 176 154 L164 150 Q174 120 172 90 Z" fill="${HAIR}"/>
+<ellipse cx="150" cy="92" rx="30" ry="36" fill="${SKIN}"/><path d="M150 60 Q176 62 178 96 Q170 72 150 70 Z" fill="#fff" opacity=".12"/>
+<path d="M118 94 Q114 52 150 52 Q188 52 182 96 Q178 70 150 68 Q126 70 118 94 Z" fill="${HAIR}"/>
+<path d="M136 90 h9 M156 90 h9" stroke="${HAIR}" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M144 110 Q150 114 156 110" stroke="#8a5a45" stroke-width="2" fill="none" stroke-linecap="round"/>
+${g?garmentShape(...g):''}
+<circle cx="97" cy="332" r="8" fill="${SKIN}"/><circle cx="203" cy="332" r="8" fill="${SKIN}"/></svg>`;
+const flat=(k,c,d,bg)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${bg}"/><g transform="translate(-30 -18) scale(.6)">${garmentShape(k,c,d)}</g></svg>`;
+const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+
+set('before',figure(null,'#e9e4dc'));
+set('after',figure(['coat','#c4976a','#7a5532'],'#e9e4dc'));
+set('garment',flat('coat','#c4976a','#7a5532','#f4f1ec'));
+
+const m=document.getElementById('mirror'),r=document.getElementById('seam');
+const put=v=>m.style.setProperty('--x',v+'%');
+r.addEventListener('input',()=>put(r.value));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let t0=null,touched=false;r.addEventListener('pointerdown',()=>touched=true,{once:true});
+  const sweep=t=>{if(touched)return;t0??=t;const p=Math.min((t-t0)/2200,1);const v=50+28*Math.sin(p*Math.PI*2)*(1-p);put(v.toFixed(1));r.value=v;if(p<1)requestAnimationFrame(sweep)};
+  setTimeout(()=>requestAnimationFrame(sweep),700);
+}
+
+const icon={
+ up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+ hanger:'<path d="M12 6a2 2 0 1 1 2 2c-1 .5-2 1-2 2l8 6H4l8-6"/>',
+ spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'};
+const steps=[
+ ['Upload your photo','A clear, front-facing photo works best. Full body or from the knees up.','JPG, PNG or WebP, up to 10 MB','up',figure(null,'#e9e4dc')],
+ ['Add a garment','Drop in a product photo, a flat lay or a shot of someone wearing it.','Tops, bottoms, dresses and outerwear','hanger',flat('blazer','#1d1d1f','#000','#e9e4dc')],
+ ['Generate your look','Our model fits the garment to your pose and build, then you download it.','Ready in under 20 seconds','spark',figure(['blazer','#1d1d1f','#000'],'#e9e4dc')]];
+set('steps',steps.map(s=>`<div class="step"><div class="pic">${s[4]}</div><h3>${s[0]}</h3><p>${s[1]}</p><small>${s[2]}</small></div>`).join(''));
+
+const looks=[
+ ['Belted trench','Outerwear',['coat','#c4976a','#7a5532'],'#2b2724'],
+ ['Oversized blazer','Tailoring',['blazer','#3a3f4a','#14161b'],'#2b2724'],
+ ['Rib-knit cardigan','Knitwear',['knit','#7d8f6a','#3f4a33'],'#2b2724']];
+set('looks',looks.map(l=>`<div class="look"><div class="pair">${figure(null,'#d9d3c9')}${figure(l[2],'#d9d3c9')}</div><div class="cap"><b>${l[0]}</b><span>${l[1]}</span></div></div>`).join(''));
+
+const feats=[
+ ['Identity preserved','Your face, skin tone, hair and body shape stay yours. Only the clothes change.','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],
+ ['Any garment photo','Shop listings, flat lays or on-model shots. The garment type is detected for you.','<path d="M8 4l4 2 4-2 4 4-3 3v9H7v-9L4 8z"/>'],
+ ['Fast results','Most looks are ready in under 20 seconds, with live progress while you wait.','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+ ['Private by default','Your photos are visible only to you. Delete any upload or result in one click.','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
+ ['Full-resolution downloads','Save every result as a high-quality image to share, compare or keep.','<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'],
+ ['History that remembers','Every generation is saved to your dashboard, so you can revisit any look.','<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>']];
+set('feats',feats.map(f=>`<div class="feat"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f[2]}</svg><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join(''));
+
+const gal=[['coat','#2f2f33','#0c0c0e','Charcoal overcoat','#e3ddd3'],['dress','#8e3b2f','#4d1d16','Rust slip dress','#e9e1d6'],['knit','#d9c7a7','#8f7a57','Oat cardigan','#dfe3e6'],['blazer','#6c7a8c','#323b47','Slate blazer','#ebe6de'],['coat','#c4976a','#7a5532','Camel trench','#dcd6cc'],['dress','#1d1d1f','#000','Black column dress','#e6e1d8']];
+set('rail',gal.map(g=>`<figure>${figure([g[0],g[1],g[2]],g[4])}<figcaption>${g[3]}</figcaption></figure>`).join(''));
+const rail=document.getElementById('rail');
+const go=d=>rail.scrollBy({left:d*rail.clientWidth*.8,behavior:'smooth'});
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+
+const qs=[
+ ['How accurate is the result?','The model keeps your face, pose and build and redraws only the garment. Results are best with a clear, well-lit photo where your body is not hidden by bags, crossed arms or other people.'],
+ ['What kind of photos should I upload?','One person, facing the camera, from the knees up or full body. For the garment, any clear product photo works: a shop listing, a flat lay or someone wearing it.'],
+ ['Which clothes can I try on?','Tops, bottoms, dresses and outerwear. Shoes, bags and jewellery are not supported in this first version.'],
+ ['What happens to my photos?','Your uploads and results are visible only to you. Photos are sent to our try-on provider only to create your image and are not used to train AI models. You can delete any upload or result from your dashboard.'],
+ ['How long does a try-on take?','Usually under 20 seconds. You can watch the progress and leave the page; the result is saved to your history.'],
+ ['Is there a business plan?','Business accounts are available from day one, with a dashboard for product images and generated results. Team features and catalogue tools come later.']];
+set('qs',qs.map((q,i)=>`<details${i===0?' open':''}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join(''));
+}
+</script>
+</body>
+</html>
