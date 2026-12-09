@@ -16,15 +16,15 @@ Canvas 2D (Aurora ribbons background) · React Router
 | `#/forgot`, `#/reset` | Password reset flow |
 | `#/dashboard` | Overview, recent looks, history, products (business accounts) |
 | `#/account`, `#/account/data` | Profile details; privacy and data deletion (opened from the profile menu, bottom left) |
-| `#/tryon` | Studio, **On me**: one person photo, up to 6 garments per message, a chat box for styling instructions, progress per look, download and restyle |
-| `#/tryon?mode=models` | Studio, **On models**: garment only, 1–4 AI models per garment, studio / street / editorial setting, up to 3 garments per message |
+| `#/tryon` | Studio: one chat box. The + menu adds your photo (kept between messages) and up to 6 garments; the text carries the styling. With your photo it is a try-on; with no photo, or text like “on 3 models, street”, it shows each garment on 1–4 AI models (count and setting read from the text, default 3, studio) |
+| `#/tryon?mode=models` | Same studio, opened with “Show it on 3 models” typed in |
 
 ### Two AI jobs (Milestone 4)
 
-| Studio mode | FASHN model | Inputs |
+| Request | FASHN model | Inputs |
 |---|---|---|
-| On me | Try-On Max (`tryon-max`) | person photo, garment photo, optional `prompt` |
-| On models | Product to Model (`product-to-model`) | garment photo, optional `prompt` describing the model, pose and setting; one job per model |
+| With your photo | Try-On Max (`tryon-max`) | person photo, garment photo, optional `prompt` |
+| Garment only, or “on N models” | Product to Model (`product-to-model`) | garment photo, optional `prompt` describing the model, pose and setting; one job per model |
 
 Both return a job id to poll; both results are copied to Cloudinary because FASHN deletes outputs
 after 3 days. History rows carry `kind: 'tryon' | 'models'`.

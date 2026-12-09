@@ -192,7 +192,7 @@ function ModelsShowcase() {
         <div className="grid content-start gap-6">
           <Reveal><span className="text-sm font-medium uppercase tracking-[0.14em] text-mute">New · No photo needed</span></Reveal>
           <Reveal delay={0.05}><h2 className="text-[clamp(38px,5vw,64px)]">One garment. Many models.</h2></Reveal>
-          <Reveal delay={0.1}><p className="max-w-[30em] text-mute">Upload just the garment and we'll show it on up to four AI models, each with a different look. Pick a studio, street or editorial setting. Great for shop listings, and for seeing how a piece suits different people.</p></Reveal>
+          <Reveal delay={0.1}><p className="max-w-[30em] text-mute">Upload just the garment and we'll show it on up to four AI models, each with a different look. Just say it in the message: “on 3 models, street style”. Great for shop listings, and for seeing how a piece suits different people.</p></Reveal>
           <Reveal delay={0.15}>
             <div className="grid gap-2">
               <span className="text-sm text-mute" id="showcase-label">Try a garment</span>
@@ -434,7 +434,7 @@ const qs = [
   ['What kind of photos should I upload?', 'One person, facing the camera, from the knees up or full body. For the garment, any clear product photo works: a shop listing, a flat lay or someone wearing it.'],
   ['Which clothes can I try on?', 'Tops, bottoms, dresses and outerwear. Shoes, bags and jewellery are not supported in this first version.'],
   ['What happens to my photos?', 'Your uploads and results are visible only to you. Photos are sent to our try-on provider only to create your image and are not used to train AI models. You can delete any upload or result from your dashboard.'],
-  ['Can I see a garment without uploading my photo?', 'Yes. Switch the studio to On models and upload just the garment. We show it on up to four AI models with different ages, skin tones, hair and builds, in a studio, street or editorial setting. The models are generated, not real people.'],
+  ['Can I see a garment without uploading my photo?', 'Yes. Add just the garment in the studio, with no photo of you, and we show it on AI models. Ask for up to four in your message, like “on 4 models, editorial”. Each has a different age, skin tone, hair and build. The models are generated, not real people.'],
   ['How long does a try-on take?', 'Usually under 20 seconds. You can watch the progress and leave the page; the result is saved to your history.'],
   ['Is there a business plan?', 'Business accounts are available from day one, with a dashboard for product images and generated results. Team features and catalogue tools come later.'],
 ]
