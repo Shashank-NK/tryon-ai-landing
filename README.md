@@ -1,47 +1,55 @@
-# TryOn AI — Landing page preview
+# TryOn AI — Frontend
 
-Design preview of the TryOn AI landing page: an AI virtual fashion try-on platform.
+React frontend for TryOn AI, an AI virtual fashion try-on platform.
 
-This is a single static page (`index.html`) with no build step. It is the design
-preview for client review; the full React app (accounts, try-on workspace,
-dashboards) is built in later milestones.
+**Stack:** React 19 · Vite · Tailwind CSS 4 · Motion (animations) · Lenis (smooth scroll) ·
+Three.js / React Three Fiber (3D silk background) · React Router
 
-## What's on the page
+## Pages
 
-- Navigation, hero with a draggable before/after "mirror" comparison
-- How it works, results showcase, features
-- Individual and business use cases, example gallery, FAQ, closing call to action, footer
+| Route | Page |
+|---|---|
+| `#/` | Home: 3D hero, before/after mirror, how it works, horizontal results, features, use cases, gallery, FAQ |
+| `#/signup`, `#/login` | Account creation (individual or business) and log in, with validation |
+| `#/forgot`, `#/reset` | Password reset flow |
+| `#/dashboard` | Overview, recent looks, history, products (business accounts), profile settings |
+| `#/tryon` | Try-on studio: drag-and-drop uploads, validation, progress, result, download |
 
-The people and garments are illustrations standing in for real try-on results.
-They will be replaced with generated images once the FASHN integration is tested.
-The footer contact details are sample text.
+## Preview mode
 
-## Run it locally
+There is no backend yet. Until the Express API is built (Milestone 3) and FASHN is connected
+(Milestone 4):
 
-Double-click `index.html`, or open it in any browser.
+- accounts, history and products are stored only in the visitor's browser (`localStorage`);
+  passwords are never stored;
+- the try-on runs through the real status flow (PENDING → PROCESSING → COMPLETED) but returns a
+  sample illustration, clearly labelled on screen.
 
-## Publish with GitHub Pages
+Every page shows a banner saying so. The code marks each place to swap for an API call
+(`src/lib/auth.jsx`, `src/lib/store.js`, `generate()` in `src/pages/TryOn.jsx`).
 
-1. Create a new **empty** repository on GitHub (for example `tryon-ai-landing`).
-   Don't add a README or licence there.
-2. In this folder, run:
+## Run locally
 
-   ```
-   git remote add origin https://github.com/<your-username>/tryon-ai-landing.git
-   git push -u origin main
-   ```
+```
+npm install
+npm run dev
+```
 
-3. On GitHub, open the repository → **Settings** → **Pages**.
-4. Under **Build and deployment**, set **Source** to *Deploy from a branch*,
-   branch **main**, folder **/ (root)**, then **Save**.
-5. After a minute or two the live link appears at the top of that page:
-   `https://<your-username>.github.io/tryon-ai-landing/`
+Open http://localhost:5173.
 
-Every later `git push` updates the live site automatically.
+## Deploy
 
-## Alternative: Cloudflare Pages
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it
+to GitHub Pages. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**
+(once).
 
-Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** →
-**Connect to Git**, pick this repository, leave the build command empty and set
-the output directory to `/`. You get a `*.pages.dev` link, and this is where the
-production frontend will be hosted later.
+The old single-file landing page is kept in `legacy/index.html`.
+
+## Folder structure
+
+```
+src/
+  components/   Nav, AppShell, Mirror (before/after), SilkBackground (3D), ui (Magnetic, Reveal…)
+  pages/        Home, Auth (login/signup/forgot/reset), Dashboard, TryOn
+  lib/          auth (preview accounts), store (history, uploads), smooth (Lenis), figure (illustrations)
+```

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* TryOn AI design tokens
+   Night ground, warm cream ink, one ember accent.
+   Instrument Serif for display, Inter Tight for interface. */
+@theme {
+  --color-night: #0b0a09;
+  --color-coal: #151412;
+  --color-smoke: #24221f;
+  --color-line: #2e2b27;
+  --color-cream: #f3efe8;
+  --color-mute: #a39e94;
+  --color-ember: #ff5a1f;
+  --color-paper: #f6f3ee;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Tight", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html { background: var(--color-night); color: var(--color-cream); }
+body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+* { min-width: 0; }
+::selection { background: var(--color-ember); color: #fff; }
+
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1.03; text-wrap: balance; margin: 0; }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; font: 500 15px/1 var(--font-sans); border: 1px solid currentColor; transition: background .25s, color .25s, border-color .25s; cursor: pointer; white-space: nowrap; }
+.btn-solid { background: var(--color-cream); color: var(--color-night); border-color: var(--color-cream); }
+.btn-solid:hover { background: var(--color-ember); border-color: var(--color-ember); color: #fff; }
+.btn-ghost { background: transparent; color: var(--color-cream); border-color: rgba(243, 239, 232, .35); }
+.btn-ghost:hover { border-color: var(--color-cream); background: rgba(243, 239, 232, .08); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; }
+
+/* glass surfaces */
+.glass { background: rgba(21, 20, 18, .55); border: 1px solid rgba(243, 239, 232, .1); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+
+/* form fields */
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; color: var(--color-mute); }
+.input { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; background: rgba(243, 239, 232, .04); border: 1px solid var(--color-line); color: var(--color-cream); font: 16px var(--font-sans); transition: border-color .2s, background .2s; }
+.input:hover { border-color: #4a463f; }
+.input:focus { border-color: var(--color-cream); background: rgba(243, 239, 232, .07); outline: none; }
+.input[aria-invalid="true"] { border-color: #ff6b5a; }
+.err { font-size: 13px; color: #ff8a7a; }
+
+/* spotlight card: a glow follows the pointer */
+.spot { position: relative; overflow: hidden; }
+.spot::before { content: ""; position: absolute; inset: 0; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 90, 31, .16), transparent 60%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.spot:hover::before { opacity: 1; }
+
+/* marquee */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+
+/* grain over dark sections for a printed feel */
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+  * { transition-duration: 0s !important; }
+}

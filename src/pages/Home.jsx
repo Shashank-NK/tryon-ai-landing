@@ -1,0 +1,329 @@
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'motion/react'
+import Mirror from '../components/Mirror'
+import { Footer } from '../components/Nav'
+import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
+import { figure, flatlay, garments } from '../lib/figure'
+import { scrollToId } from '../lib/smooth'
+
+const SilkBackground = lazy(() => import('../components/SilkBackground'))
+
+const BG = '#e9e4dc'
+
+/* ---------- hero ---------- */
+function Hero() {
+  return (
+    <section className="grain relative isolate flex min-h-[100svh] items-center overflow-hidden px-[max(5vw,16px)] pb-16 pt-28">
+      <Suspense fallback={<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_60%,#3a2a20,#0b0a09_70%)]" />}>
+        <SilkBackground />
+      </Suspense>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/70 via-night/20 to-transparent lg:bg-gradient-to-r lg:from-night/90 lg:via-night/40" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-night" />
+
+      <div className="relative mx-auto grid w-full max-w-[1240px] items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="grid gap-7">
+          <SplitWords text="Your style. Reimagined with AI." className="text-[clamp(52px,7.4vw,112px)] leading-[0.95]" delay={0.25} />
+          <Reveal delay={0.7}><p className="max-w-[34em] text-[17px] text-mute sm:text-lg">Experience your favourite outfits before you wear them. Upload your photo, choose an outfit and let AI do the rest.</p></Reveal>
+          <Reveal delay={0.85}>
+            <div className="flex flex-wrap gap-3">
+              <Magnetic><Link to="/signup" className="btn btn-solid">Try it now</Link></Magnetic>
+              <Magnetic><button className="btn btn-ghost" onClick={() => scrollToId('how')}>Explore how it works</button></Magnetic>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-5 text-sm text-mute">
+              <span><b className="font-medium text-cream">Your face</b> and body kept</span>
+              <span><b className="font-medium text-cream">Seconds</b> per look</span>
+              <span><b className="font-medium text-cream">Private</b> by default</span>
+            </div>
+          </Reveal>
+        </div>
+
+        <motion.div className="relative mx-auto w-full max-w-[460px]" initial={{ opacity: 0, scale: 0.92, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 1.2, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+          <Mirror before={figure(null, BG)} after={figure(garments.trench, BG)} />
+          <motion.div className="glass absolute -left-2 top-6 grid w-24 gap-2 rounded-2xl p-2 text-[13px] sm:-left-10 sm:top-8 sm:w-32 sm:p-2.5" aria-hidden="true"
+            animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+            <Art svg={flatlay(garments.trench)} className="aspect-square overflow-hidden rounded-xl" />
+            <span className="text-mute">Camel trench</span>
+          </motion.div>
+          <motion.div className="absolute -right-3 top-[44%] grid gap-0.5 rounded-2xl bg-cream px-4 py-3 text-[13px] text-night shadow-2xl sm:-right-8" aria-hidden="true"
+            animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
+            <b className="font-semibold text-ember">Identity kept</b>Face, pose and build unchanged
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- marquee ---------- */
+function Strip() {
+  const items = ['Trench coats', 'Tailoring', 'Knitwear', 'Slip dresses', 'Denim', 'Outerwear', 'Shirts', 'Evening wear']
+  const row = [...items, ...items]
+  return (
+    <div className="overflow-hidden border-y border-line py-5" aria-hidden="true">
+      <div className="marquee gap-10 pr-10 font-serif text-3xl text-mute">
+        {row.map((t, i) => (
+          <span key={i} className="flex items-center gap-10 whitespace-nowrap">{t}<span className="h-1.5 w-1.5 rounded-full bg-ember" /></span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- how it works: sticky title, steps draw a progress line ---------- */
+const steps = [
+  ['Upload your photo', 'A clear, front-facing photo works best. Full body or from the knees up.', 'JPG, PNG or WebP, up to 10 MB', figure(null, BG)],
+  ['Add a garment', 'Drop in a product photo, a flat lay or a shot of someone wearing it.', 'Tops, bottoms, dresses and outerwear', flatlay(garments.black, BG)],
+  ['Generate your look', 'Our model fits the garment to your pose and build, then you download it.', 'Ready in under 20 seconds', figure(garments.black, BG)],
+]
+function How() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 60%'] })
+  const h = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+  return (
+    <section id="how" className="px-[max(5vw,16px)] py-[clamp(72px,10vw,140px)]">
+      <div ref={ref} className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <Reveal><h2 className="text-[clamp(38px,5vw,64px)]">Three steps. One new look.</h2></Reveal>
+          <Reveal delay={0.1}><p className="mt-5 max-w-[30em] text-mute">No studio, no fitting room. Any clear photo of you and any photo of a garment, from a shop page, a flat lay or a model shot.</p></Reveal>
+        </div>
+        <div className="relative grid gap-6 pl-8">
+          <div className="absolute bottom-0 left-0 top-0 w-px bg-line"><motion.div className="w-px bg-ember" style={{ height: h }} /></div>
+          {steps.map(([t, d, s, pic], i) => (
+            <Reveal key={t} delay={i * 0.05}>
+              <Spot className="grid gap-5 rounded-[28px] border border-line bg-coal p-5 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
+                <Art svg={pic} className="aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[3/4]" />
+                <div className="grid gap-2">
+                  <h3 className="text-3xl">{t}</h3>
+                  <p className="text-mute">{d}</p>
+                  <small className="text-sm font-medium text-ember">{s}</small>
+                </div>
+              </Spot>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- results: pinned horizontal scroll ---------- */
+const looks = [
+  ['Belted trench', 'Outerwear', garments.trench],
+  ['Oversized blazer', 'Tailoring', garments.blazer],
+  ['Rib-knit cardigan', 'Knitwear', garments.knit],
+  ['Rust slip dress', 'Dresses', garments.slip],
+  ['Charcoal overcoat', 'Outerwear', garments.charcoal],
+]
+function LookCard({ l }) {
+  return (
+    <div className="grid w-[min(78vw,520px)] flex-none gap-4">
+      <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-[24px]">
+        <Art svg={figure(null, '#d9d3c9')} className="aspect-[3/4]" />
+        <Art svg={figure(l[2], '#d9d3c9')} className="aspect-[3/4]" />
+      </div>
+      <div className="flex justify-between border-t border-line pt-3 text-sm text-mute"><b className="font-medium text-cream">{l[0]}</b><span>{l[1]}</span></div>
+    </div>
+  )
+}
+function Results() {
+  const wrap = useRef(null), track = useRef(null)
+  const [dist, setDist] = useState(0)
+  const reduce = useReducedMotion()
+  useLayoutEffect(() => {
+    const m = () => track.current && setDist(Math.max(0, track.current.scrollWidth - window.innerWidth))
+    m(); window.addEventListener('resize', m)
+    return () => window.removeEventListener('resize', m)
+  }, [])
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
+  const pinned = !reduce && dist > 0
+
+  const head = (
+    <div className="mx-auto mb-10 grid max-w-[1240px] gap-5 px-[max(5vw,16px)] md:grid-cols-2 md:items-end">
+      <h2 className="text-[clamp(38px,5vw,64px)]">Same person. Different wardrobe.</h2>
+      <p className="max-w-[32em] text-mute">Each pair starts from one photo of the wearer. Coats, tailoring, knitwear and dresses, worn the way they would actually fall.</p>
+    </div>
+  )
+  return (
+    <section id="results" ref={wrap} className="relative bg-coal" style={{ height: pinned ? `calc(100vh + ${dist}px)` : 'auto' }}>
+      <div className={pinned ? 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden' : 'py-24'}>
+        {head}
+        <motion.div ref={track} style={pinned ? { x } : undefined}
+          className={`flex gap-6 px-[max(5vw,16px)] ${pinned ? 'w-max' : 'overflow-x-auto snap-x snap-mandatory'}`}>
+          {looks.map((l) => <div key={l[0]} className="snap-start"><LookCard l={l} /></div>)}
+        </motion.div>
+        <p className="mx-auto mt-8 w-full max-w-[1240px] px-[max(5vw,16px)] text-[13px] text-mute">Illustrations stand in for real results until the try-on engine is connected.</p>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- features: bento with pointer glow ---------- */
+const feats = [
+  ['Identity preserved', 'Your face, skin tone, hair and body shape stay yours. Only the clothes change.', 'lg:col-span-2'],
+  ['Any garment photo', 'Shop listings, flat lays or on-model shots. The garment type is detected for you.', ''],
+  ['Fast results', 'Most looks are ready in under 20 seconds, with live progress while you wait.', ''],
+  ['Private by default', 'Your photos are visible only to you. Delete any upload or result in one click.', ''],
+  ['History that remembers', 'Every generation is saved to your dashboard. Download any look in full resolution.', ''],
+]
+function Features() {
+  return (
+    <section id="features" className="px-[max(5vw,16px)] py-[clamp(72px,10vw,140px)]">
+      <div className="mx-auto max-w-[1240px]">
+        <Reveal><h2 className="mb-12 max-w-[14em] text-[clamp(38px,5vw,64px)]">Made for the way you shop.</h2></Reveal>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {feats.map(([t, d, span], i) => (
+            <Reveal key={t} delay={i * 0.06} className={span}>
+              <Spot className="grid h-full min-h-[220px] content-end gap-3 rounded-[28px] border border-line bg-coal p-7 transition-colors hover:border-[#4a463f]">
+                {i === 0 && (
+                  <div className="mb-auto flex gap-2" aria-hidden="true">
+                    {[null, garments.trench, garments.knit, garments.slip].map((g, k) => (
+                      <Art key={k} svg={figure(g, BG)} className="aspect-[3/4] w-20 overflow-hidden rounded-xl sm:w-24" />
+                    ))}
+                  </div>
+                )}
+                <h3 className="text-[28px]">{t}</h3>
+                <p className="max-w-[36em] text-mute">{d}</p>
+              </Spot>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- use cases ---------- */
+function Uses() {
+  const card = (title, items, cta, to, light) => (
+    <Reveal className="h-full">
+      <div className={`grid h-full content-start gap-6 rounded-[32px] p-[clamp(28px,4vw,48px)] ${light ? 'bg-paper text-night' : 'bg-ember text-[#1a0a03]'}`}>
+        <h3 className="text-[clamp(32px,3.6vw,44px)]">{title}</h3>
+        <ul className="grid gap-0">
+          {items.map((t) => <li key={t} className="flex gap-3 border-t border-current/15 py-3"><span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-current" />{t}</li>)}
+        </ul>
+        <Magnetic><Link to={to} className={`btn ${light ? 'bg-night text-cream border-night hover:bg-ember hover:border-ember' : 'border-[#1a0a03] hover:bg-[#1a0a03] hover:text-white'}`}>{cta}</Link></Magnetic>
+      </div>
+    </Reveal>
+  )
+  return (
+    <section id="business" className="px-[max(5vw,16px)] pb-[clamp(72px,10vw,140px)]">
+      <div className="mx-auto max-w-[1240px]">
+        <Reveal><h2 className="mb-12 max-w-[16em] text-[clamp(38px,5vw,64px)]">For people who dress, and brands that dress them.</h2></Reveal>
+        <div className="grid gap-4 md:grid-cols-2">
+          {card('For you', ['See a jacket on you before you check out', 'Keep every look in a private history', 'Download full-resolution images', 'Delete any photo, any time'], 'Start trying on', '/signup', true)}
+          {card('For brands', ['Upload product shots and generate on-model images', 'Organise results by product', 'Skip a reshoot for every colourway', 'One dashboard for your generations'], 'Open a business account', '/signup?type=business', false)}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- gallery: a fanned deck that opens as it enters ---------- */
+const deck = [garments.charcoal, garments.slip, garments.oat, garments.trench, garments.column]
+const deckNames = ['Charcoal overcoat', 'Rust slip dress', 'Oat cardigan', 'Camel trench', 'Black column dress']
+function Gallery() {
+  const reduce = useReducedMotion()
+  return (
+    <section id="gallery" className="overflow-hidden px-[max(5vw,16px)] pb-[clamp(72px,10vw,140px)]">
+      <div className="mx-auto max-w-[1240px]">
+        <Reveal><h2 className="mb-6 text-center text-[clamp(38px,5vw,64px)]">From the fitting room.</h2></Reveal>
+        <motion.div className="relative mx-auto h-[clamp(300px,42vw,460px)] max-w-[900px]" initial="closed" whileInView="open" viewport={{ once: true, margin: '-120px' }}>
+          {deck.map((g, i) => {
+            const mid = (deck.length - 1) / 2, o = i - mid
+            return (
+              <motion.figure key={i} className="absolute left-1/2 top-6 m-0 w-[clamp(150px,22vw,230px)] origin-bottom"
+                variants={{
+                  closed: { x: '-50%', rotate: 0, y: 0 },
+                  open: { x: `calc(-50% + ${o * (reduce ? 55 : 72)}%)`, rotate: o * 7, y: Math.abs(o) * 16, transition: { duration: 1, delay: 0.1 * i, ease: [0.22, 1, 0.36, 1] } },
+                }}
+                whileHover={{ y: -24, rotate: 0, zIndex: 10, transition: { duration: 0.35 } }} style={{ zIndex: 5 - Math.abs(o) }}>
+                <Art svg={figure(g, ['#e3ddd3', '#e9e1d6', '#dfe3e6', '#dcd6cc', '#e6e1d8'][i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]" />
+                <figcaption className="mt-3 text-center text-sm text-mute">{deckNames[i]}</figcaption>
+              </motion.figure>
+            )
+          })}
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- FAQ ---------- */
+const qs = [
+  ['How accurate is the result?', 'The model keeps your face, pose and build and redraws only the garment. Results are best with a clear, well-lit photo where your body is not hidden by bags, crossed arms or other people.'],
+  ['What kind of photos should I upload?', 'One person, facing the camera, from the knees up or full body. For the garment, any clear product photo works: a shop listing, a flat lay or someone wearing it.'],
+  ['Which clothes can I try on?', 'Tops, bottoms, dresses and outerwear. Shoes, bags and jewellery are not supported in this first version.'],
+  ['What happens to my photos?', 'Your uploads and results are visible only to you. Photos are sent to our try-on provider only to create your image and are not used to train AI models. You can delete any upload or result from your dashboard.'],
+  ['How long does a try-on take?', 'Usually under 20 seconds. You can watch the progress and leave the page; the result is saved to your history.'],
+  ['Is there a business plan?', 'Business accounts are available from day one, with a dashboard for product images and generated results. Team features and catalogue tools come later.'],
+]
+function Faq() {
+  const [open, setOpen] = useState(0)
+  return (
+    <section id="faq" className="px-[max(5vw,16px)] pb-[clamp(72px,10vw,140px)]">
+      <div className="mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <Reveal><h2 className="text-[clamp(38px,5vw,64px)]">Questions, answered.</h2></Reveal>
+        <div className="border-t border-line">
+          {qs.map(([q, a], i) => (
+            <div key={q} className="border-b border-line">
+              <button className="flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-lg font-medium" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                {q}
+                <motion.span animate={{ rotate: open === i ? 45 : 0 }} className="text-2xl font-light leading-none">+</motion.span>
+              </button>
+              <AnimatePresence initial={false}>
+                {open === i && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+                    <p className="max-w-[42em] pb-6 text-mute">{a}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- closing call to action ---------- */
+function Closing() {
+  return (
+    <section className="grain relative isolate overflow-hidden px-[max(5vw,16px)] py-[clamp(96px,14vw,200px)]">
+      <motion.div aria-hidden="true" className="absolute -z-10 h-[60vw] w-[60vw] rounded-full bg-ember/30 blur-[120px]" style={{ left: '50%', top: '10%' }}
+        animate={{ x: ['-60%', '-30%', '-60%'], y: ['0%', '20%', '0%'] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div aria-hidden="true" className="absolute -z-10 h-[40vw] w-[40vw] rounded-full bg-[#8a6a52]/30 blur-[120px]" style={{ left: '10%', top: '30%' }}
+        animate={{ x: ['0%', '30%', '0%'] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+      <div className="mx-auto grid max-w-[1240px] justify-items-start gap-8">
+        <Reveal><h2 className="max-w-[12em] text-[clamp(48px,7.5vw,112px)] leading-[0.95]">Your next outfit is one upload away.</h2></Reveal>
+        <Reveal delay={0.15}>
+          <div className="flex flex-wrap gap-3">
+            <Magnetic><Link to="/signup" className="btn btn-solid">Create a free account</Link></Magnetic>
+            <Magnetic><Link to="/login" className="btn btn-ghost">Log in</Link></Magnetic>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <Strip />
+      <How />
+      <Results />
+      <Features />
+      <Uses />
+      <Gallery />
+      <Faq />
+      <Closing />
+      <Footer />
+    </>
+  )
+}
