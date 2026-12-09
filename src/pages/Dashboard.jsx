@@ -136,13 +136,31 @@ export default function Dashboard() {
 
         {history.length > 0 && (
           <Section title="History" i={4}>
-            <div className="overflow-x-auto rounded-[24px] border border-line">
-              <table className="w-full min-w-[560px] text-left text-sm">
+            {/* phones: one row per look, no table */}
+            <ul className="divide-y divide-line rounded-[24px] border border-line sm:hidden">
+              {history.map((h) => (
+                <li key={h.id} className="flex items-start gap-3 p-4">
+                  <img src={h.person} alt="" className="h-14 w-11 flex-none rounded-md object-cover" />
+                  <img src={h.garment} alt="" className="h-14 w-14 flex-none rounded-md object-cover" />
+                  <div className="grid flex-1 gap-1 text-sm">
+                    <span className="line-clamp-2 font-medium">{h.name}</span>
+                    {h.prompt && !h.prompt.startsWith(h.name) && <span className="line-clamp-2 text-mute">{h.prompt}</span>}
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
+                      {fmtDate(h.ts)}
+                      <span className="rounded-full bg-[#1f3a2a] px-2 py-0.5 text-[#8fe3b0]">Completed</span>
+                      <button className="ml-auto cursor-pointer hover:text-cream" onClick={() => remove(h.id)}>Delete</button>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto rounded-[24px] border border-line sm:block">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="text-mute"><tr className="border-b border-line">{['Look', 'Styling', 'Date', 'Status', ''].map((t) => <th key={t} className="px-5 py-3 font-normal">{t}</th>)}</tr></thead>
                 <tbody>
                   {history.map((h) => (
                     <tr key={h.id} className="border-b border-line last:border-0 hover:bg-white/[.02]">
-                      <td className="px-5 py-3"><div className="flex items-center gap-3"><img src={h.person} alt="" className="h-10 w-8 rounded-md object-cover" /><img src={h.garment} alt="" className="h-10 w-10 rounded-md object-cover" /><span>{h.name}</span></div></td>
+                      <td className="px-5 py-3"><div className="flex min-w-[200px] items-center gap-3"><img src={h.person} alt="" className="h-10 w-8 flex-none rounded-md object-cover" /><img src={h.garment} alt="" className="h-10 w-10 flex-none rounded-md object-cover" /><span className="line-clamp-2">{h.name}</span></div></td>
                       <td className="max-w-[260px] truncate px-5 py-3 text-mute">{h.prompt || 'None'}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-mute">{fmtDate(h.ts)}</td>
                       <td className="px-5 py-3"><span className="rounded-full bg-[#1f3a2a] px-2.5 py-1 text-xs text-[#8fe3b0]">Completed</span></td>
