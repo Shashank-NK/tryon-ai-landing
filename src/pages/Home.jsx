@@ -62,7 +62,7 @@ function Strip() {
   const row = [...items, ...items]
   return (
     <div className="overflow-hidden border-y border-line py-5" aria-hidden="true">
-      <div className="marquee gap-10 pr-10 font-serif text-3xl text-mute">
+      <div className="marquee gap-10 pr-10 font-serif text-[clamp(30px,3vw,40px)] text-cream">
         {row.map((t, i) => (
           <span key={i} className="flex items-center gap-10 whitespace-nowrap">{t}<span className="h-1.5 w-1.5 rounded-full bg-ember" /></span>
         ))}
