@@ -40,11 +40,11 @@ export function Nav() {
         </div>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           {user ? (
-            <Magnetic><Link to="/dashboard" className="btn btn-solid min-h-10 px-5 text-sm">Dashboard</Link></Magnetic>
+            <Magnetic><Link to="/dashboard" onClick={() => setOpen(false)} className="btn btn-solid min-h-10 px-5 text-sm">Dashboard</Link></Magnetic>
           ) : (
             <>
               <Link to="/login" className="hidden px-3 text-[15px] text-mute transition-colors hover:text-cream sm:inline">Log in</Link>
-              <Magnetic><Link to="/signup" className="btn btn-solid min-h-10 px-5 text-sm">Try it now</Link></Magnetic>
+              <Magnetic><Link to="/signup" onClick={() => setOpen(false)} className="btn btn-solid min-h-10 px-5 text-sm">Try it now</Link></Magnetic>
             </>
           )}
           <button className="grid h-10 w-10 cursor-pointer place-items-center rounded-full md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -62,7 +62,7 @@ export function Nav() {
             {sections.map(([id, label]) => (
               <button key={id} onClick={() => go(id)} className="cursor-pointer rounded-2xl px-4 py-3 text-left text-lg hover:bg-white/5">{label}</button>
             ))}
-            {!user && <Link to="/login" className="rounded-2xl px-4 py-3 text-lg hover:bg-white/5">Log in</Link>}
+            {!user && <Link to="/login" onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-lg hover:bg-white/5">Log in</Link>}
           </motion.div>
         )}
       </AnimatePresence>
