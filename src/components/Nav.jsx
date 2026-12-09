@@ -23,7 +23,8 @@ export function Nav() {
 
   const go = (id) => {
     setOpen(false)
-    if (pathname !== '/') { nav('/'); setTimeout(() => scrollToId(id), 450) } else scrollToId(id)
+    // on another page: go home and let SmoothScroll scroll once the section exists
+    if (pathname !== '/') nav('/', { state: { section: id } }); else scrollToId(id)
   }
 
   return (
