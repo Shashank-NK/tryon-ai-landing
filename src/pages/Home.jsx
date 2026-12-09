@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence, useReducedMotion } from 'motion/react'
 import Mirror from '../components/Mirror'
@@ -7,7 +7,7 @@ import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
 import { figure, flatlay, garments } from '../lib/figure'
 import { scrollToId } from '../lib/smooth'
 
-const SilkBackground = lazy(() => import('../components/SilkBackground'))
+import AuroraBackground from '../components/AuroraBackground'
 
 const BG = '#e9e4dc'
 
@@ -15,10 +15,8 @@ const BG = '#e9e4dc'
 function Hero() {
   return (
     <section className="grain relative isolate flex min-h-[100svh] items-center overflow-hidden px-[max(5vw,16px)] pb-16 pt-28">
-      <Suspense fallback={<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_60%,#3a2a20,#0b0a09_70%)]" />}>
-        <SilkBackground />
-      </Suspense>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/70 via-night/20 to-transparent lg:bg-gradient-to-r lg:from-night/90 lg:via-night/40" />
+      <AuroraBackground />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/50 via-night/10 to-transparent lg:bg-gradient-to-r lg:from-night/60 lg:via-night/20" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-night" />
 
       <div className="relative mx-auto grid w-full max-w-[1240px] items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
@@ -48,7 +46,7 @@ function Hero() {
             <Art svg={flatlay(garments.trench)} className="aspect-square overflow-hidden rounded-xl" />
             <span className="text-mute">Camel trench</span>
           </motion.div>
-          <motion.div className="absolute -right-3 top-[44%] grid gap-0.5 rounded-2xl bg-cream px-4 py-3 text-[13px] text-night shadow-2xl sm:-right-8" aria-hidden="true"
+          <motion.div className="absolute -right-3 top-[44%] grid gap-0.5 rounded-2xl border border-line bg-coal px-4 py-3 text-[13px] text-cream shadow-2xl sm:-right-8" aria-hidden="true"
             animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
             <b className="font-semibold text-ember">Identity kept</b>Face, pose and build unchanged
           </motion.div>
@@ -207,8 +205,8 @@ function SpeedPic() {
   return (
     <div className="flex h-full items-center gap-4">
       <svg viewBox="0 0 100 100" className="h-full -rotate-90">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#2e2b27" strokeWidth="6" />
-        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#ff5a1f" strokeWidth="6" strokeLinecap="round" strokeDasharray={c}
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#ddd5c8" strokeWidth="6" />
+        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#1f1b17" strokeWidth="6" strokeLinecap="round" strokeDasharray={c}
           initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: 0 }} viewport={{ once: true }} transition={{ duration: 1.6, ease: 'easeInOut' }} />
       </svg>
       <div className="grid gap-1">
@@ -238,7 +236,7 @@ function HistoryPic() {
     <div className="relative h-full">
       {[garments.charcoal, garments.knit, garments.trench].map((g, k) => (
         <div key={k} className="absolute top-0 h-full" style={{ left: k * 34, transform: `rotate(${(k - 1) * 6}deg)`, zIndex: k }}>
-          <Art svg={figure(g, BG)} className={`${tile} shadow-[0_10px_30px_-10px_rgba(0,0,0,.8)]`} />
+          <Art svg={figure(g, BG)} className={`${tile} shadow-[0_10px_30px_-10px_rgba(60,45,30,.28)]`} />
         </div>
       ))}
     </div>
@@ -260,7 +258,7 @@ function Features() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {feats.map(([t, d, span, Pic], i) => (
             <Reveal key={t} delay={i * 0.06} className={span}>
-              <Spot className="grid h-full content-start gap-6 rounded-[28px] border border-line bg-coal p-7 transition-colors hover:border-[#4a463f]">
+              <Spot className="grid h-full content-start gap-6 rounded-[28px] border border-line bg-coal p-7 transition-colors hover:border-[#b9ae9e]">
                 <div className="h-[112px] sm:h-[128px]" aria-hidden="true"><Pic /></div>
                 <div className="grid gap-2">
                   <h3 className="text-[28px]">{t}</h3>
@@ -279,12 +277,12 @@ function Features() {
 function Uses() {
   const card = (title, items, cta, to, light) => (
     <Reveal className="h-full">
-      <div className={`grid h-full content-start gap-6 rounded-[32px] p-[clamp(28px,4vw,48px)] ${light ? 'bg-paper text-night' : 'bg-ember text-[#1a0a03]'}`}>
+      <div className={`grid h-full content-start gap-6 rounded-[32px] p-[clamp(28px,4vw,48px)] ${light ? 'bg-paper text-night' : 'bg-smoke text-cream'}`}>
         <h3 className="text-[clamp(32px,3.6vw,44px)]">{title}</h3>
         <ul className="grid gap-0">
           {items.map((t) => <li key={t} className="flex gap-3 border-t border-current/15 py-3"><span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-current" />{t}</li>)}
         </ul>
-        <Magnetic><Link to={to} className={`btn ${light ? 'bg-night text-cream border-night hover:bg-ember hover:border-ember' : 'border-[#1a0a03] hover:bg-[#1a0a03] hover:text-white'}`}>{cta}</Link></Magnetic>
+        <Magnetic><Link to={to} className={`btn ${light ? 'bg-night text-cream border-night hover:bg-smoke hover:border-smoke' : 'border-cream hover:bg-cream hover:text-night'}`}>{cta}</Link></Magnetic>
       </div>
     </Reveal>
   )
@@ -316,7 +314,7 @@ function DeckCard({ g, i, o, open }) {
       style={{ x, rotate, y, zIndex: 5 - Math.abs(o) }}>
       {/* inner layer: the hover lift, with its own quick timing both ways */}
       <motion.div className="relative origin-bottom" whileHover={{ y: -24, rotate: -o * 7 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-        <Art svg={figure(g, deckBgs[i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]" />
+        <Art svg={figure(g, deckBgs[i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(60,45,30,.25)]" />
         <figcaption className="absolute inset-x-2 bottom-2 truncate rounded-xl bg-night/85 px-2 py-1 text-center text-xs text-cream">{deckNames[i]}</figcaption>
       </motion.div>
     </motion.figure>
@@ -386,7 +384,7 @@ function Closing() {
     <section className="grain relative isolate overflow-hidden px-[max(5vw,16px)] py-[clamp(96px,14vw,200px)]">
       <motion.div aria-hidden="true" className="absolute -z-10 h-[60vw] w-[60vw] rounded-full bg-ember/30 blur-[120px]" style={{ left: '50%', top: '10%' }}
         animate={{ x: ['-60%', '-30%', '-60%'], y: ['0%', '20%', '0%'] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.div aria-hidden="true" className="absolute -z-10 h-[40vw] w-[40vw] rounded-full bg-[#8a6a52]/30 blur-[120px]" style={{ left: '10%', top: '30%' }}
+      <motion.div aria-hidden="true" className="absolute -z-10 h-[40vw] w-[40vw] rounded-full bg-[#d9cbb5]/50 blur-[120px]" style={{ left: '10%', top: '30%' }}
         animate={{ x: ['0%', '30%', '0%'] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
       <div className="mx-auto grid max-w-[1240px] justify-items-start gap-8">
         <Reveal><h2 className="max-w-[12em] text-[clamp(48px,7.5vw,112px)] leading-[0.95]">Your next outfit is one upload away.</h2></Reveal>

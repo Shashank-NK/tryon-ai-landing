@@ -41,18 +41,18 @@ export default function Mirror({ before, after, labels = ['Your photo', 'Try-on'
     <div className={`[perspective:1400px] ${className}`}>
       <motion.div ref={box} onPointerMove={tilt} onPointerLeave={() => { px.set(0); py.set(0) }}
         style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }}
-        className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-smoke shadow-[0_40px_120px_-30px_rgba(0,0,0,.8)]">
+        className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-smoke shadow-[0_40px_120px_-30px_rgba(60,45,30,.28)]">
         <Art svg={before} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${x}%)` }}>
           <Art svg={after} className="absolute inset-0" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white" style={{ left: `${x}%` }}>
-          <div className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-night shadow-lg">
+          <div className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1f1b17] shadow-lg">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
           </div>
         </div>
-        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-medium text-night">{labels[0]}</span>
-        <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-medium text-night">{labels[1]}</span>
+        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-medium text-[#1f1b17]">{labels[0]}</span>
+        <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-medium text-[#1f1b17]">{labels[1]}</span>
         <input type="range" min="0" max="100" value={Math.round(x)} aria-label="Compare your photo with the try-on result"
           onPointerDown={() => (touched.current = true)} onKeyDown={() => (touched.current = true)}
           onChange={(e) => { touched.current = true; setX(+e.target.value) }}

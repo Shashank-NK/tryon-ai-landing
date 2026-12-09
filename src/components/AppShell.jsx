@@ -34,12 +34,12 @@ function ProfileMenu() {
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc) }
   }, [open])
 
-  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[15px] text-cream hover:bg-white/[.06]'
+  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[15px] text-cream hover:bg-cream/[.06]'
 
   return (
     <div ref={box} className="relative lg:mt-auto">
       <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
-        className={`flex w-full cursor-pointer items-center gap-3 rounded-full p-1 text-left transition-colors hover:bg-white/[.05] lg:rounded-2xl lg:p-2 ${open ? 'bg-white/[.05]' : ''}`}>
+        className={`flex w-full cursor-pointer items-center gap-3 rounded-full p-1 text-left transition-colors hover:bg-cream/[.05] lg:rounded-2xl lg:p-2 ${open ? 'bg-cream/[.05]' : ''}`}>
         <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ember text-sm font-semibold text-night">{initials}</span>
         <span className="hidden min-w-0 flex-1 lg:block">
           <span className="block truncate text-sm font-medium">{user?.name}</span>

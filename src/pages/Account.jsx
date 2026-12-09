@@ -58,7 +58,7 @@ function Danger({ title, body, action, confirmText, onConfirm }) {
       <AnimatePresence mode="wait" initial={false}>
         {ask ? (
           <motion.div key="ask" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="flex flex-wrap gap-2">
-            <button className="btn border-[#ff6b5a] text-[#ff8a7a] hover:bg-[#ff6b5a] hover:text-night" onClick={() => { setAsk(false); onConfirm() }}>{confirmText}</button>
+            <button className="btn border-danger text-danger hover:bg-danger hover:text-night" onClick={() => { setAsk(false); onConfirm() }}>{confirmText}</button>
             <button className="btn btn-ghost" onClick={() => setAsk(false)}>Cancel</button>
           </motion.div>
         ) : (

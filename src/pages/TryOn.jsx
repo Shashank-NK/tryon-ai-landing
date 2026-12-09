@@ -32,7 +32,7 @@ function PersonPanel({ person, setPerson, error, setError, flash }) {
       <div className="flex items-baseline justify-between"><h2 className="text-2xl">Your photo</h2>{person && <span className="text-xs text-mute">{person.w} × {person.h}</span>}</div>
       <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]) }}
-        className={`relative mx-auto aspect-[3/4] w-full max-w-[200px] overflow-hidden rounded-[24px] border transition-colors lg:max-w-none ${over ? 'border-ember bg-ember/10' : error || flash ? 'border-[#ff6b5a]' : person ? 'border-line' : 'border-dashed border-[#4a463f] bg-coal'}`}>
+        className={`relative mx-auto aspect-[3/4] w-full max-w-[200px] overflow-hidden rounded-[24px] border transition-colors lg:max-w-none ${over ? 'border-ember bg-ember/10' : error || flash ? 'border-danger' : person ? 'border-line' : 'border-dashed border-[#4a463f] bg-coal'}`}>
         <AnimatePresence mode="wait">
           {person ? (
             <motion.div key={person.url} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="absolute inset-0">
@@ -69,8 +69,8 @@ function LookCard({ item, onRestyle }) {
         {item.status !== 'COMPLETED' ? (
           <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-center" aria-live="polite">
             <div className="relative h-14 w-14">
-              <svg viewBox="0 0 50 50" className="h-full w-full -rotate-90"><circle cx="25" cy="25" r={r} fill="none" stroke="#2e2b27" strokeWidth="3" />
-                <motion.circle cx="25" cy="25" r={r} fill="none" stroke="#ff5a1f" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - item.pct / 100) }} /></svg>
+              <svg viewBox="0 0 50 50" className="h-full w-full -rotate-90"><circle cx="25" cy="25" r={r} fill="none" stroke="#ddd5c8" strokeWidth="3" />
+                <motion.circle cx="25" cy="25" r={r} fill="none" stroke="#1f1b17" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - item.pct / 100) }} /></svg>
               <span className="absolute inset-0 grid place-items-center text-xs">{Math.round(item.pct)}%</span>
             </div>
             <span className="text-xs text-mute">{item.status === 'PENDING' ? 'Queued' : 'Fitting the garment'}</span>
@@ -86,7 +86,7 @@ function LookCard({ item, onRestyle }) {
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5" /></svg>
               </button>
               <button onClick={() => download(item.result, 'tryon-look.svg')} aria-label="Download look" title="Download look"
-                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember hover:text-white">
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember-soft hover:text-night">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></svg>
               </button>
             </div>
@@ -128,7 +128,7 @@ function Composer({ attached, setAttached, text, setText, onSend, canSend, hint,
     <div className="grid gap-2">
       <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files) }}
-        className={`rounded-[26px] border bg-coal p-2.5 shadow-[0_20px_60px_-30px_rgba(0,0,0,.9)] transition-colors focus-within:border-[#5a554d] ${over ? 'border-ember bg-ember/5' : 'border-line'}`}>
+        className={`rounded-[26px] border bg-coal p-2.5 shadow-[0_20px_60px_-30px_rgba(60,45,30,.2)] transition-colors focus-within:border-[#b9ae9e] ${over ? 'border-ember bg-ember/5' : 'border-line'}`}>
         <AnimatePresence initial={false}>
           {attached.length > 0 && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -153,12 +153,12 @@ function Composer({ attached, setAttached, text, setText, onSend, canSend, hint,
           className="block max-h-[200px] w-full resize-none bg-transparent px-3 py-2.5 text-[16px] leading-6 text-cream outline-none placeholder:text-mute" />
         <div className="flex items-center gap-2 px-1">
           <button onClick={() => fileRef.current.click()} aria-label="Add garments" title="Add garments"
-            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line text-cream transition-colors hover:border-cream hover:bg-white/5">
+            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line text-cream transition-colors hover:border-cream hover:bg-cream/5">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
           </button>
           <span className="text-xs text-mute">{attached.length ? `${attached.length} of ${MAX_GARMENTS} garments` : `Up to ${MAX_GARMENTS} garments`}</span>
           <motion.button onClick={onSend} disabled={!canSend} aria-label="Generate try-on" whileTap={{ scale: 0.92 }}
-            className="ml-auto grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember hover:text-white disabled:cursor-not-allowed disabled:bg-smoke disabled:text-mute">
+            className="ml-auto grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember-soft hover:text-night disabled:cursor-not-allowed disabled:bg-smoke disabled:text-mute">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
           </motion.button>
         </div>

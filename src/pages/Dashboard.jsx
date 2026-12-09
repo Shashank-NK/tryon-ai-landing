@@ -55,8 +55,8 @@ function Products({ toast }) {
               className="flex items-center gap-3 rounded-[20px] border border-line bg-coal p-3">
               <img src={p.img} alt="" className="h-16 w-16 flex-none rounded-xl object-cover" />
               <div className="min-w-0 flex-1"><div className="truncate font-medium">{p.name}</div><div className="text-sm text-mute">Added {fmtDate(p.ts)}</div></div>
-              <Link to="/tryon" className="rounded-full px-3 py-2 text-sm text-mute hover:bg-white/5 hover:text-cream">Try on</Link>
-              <button onClick={() => setItems(items.filter((x) => x.id !== p.id))} className="cursor-pointer rounded-full px-3 py-2 text-sm text-mute hover:bg-white/5 hover:text-cream" aria-label={`Remove ${p.name}`}>Remove</button>
+              <Link to="/tryon" className="rounded-full px-3 py-2 text-sm text-mute hover:bg-cream/5 hover:text-cream">Try on</Link>
+              <button onClick={() => setItems(items.filter((x) => x.id !== p.id))} className="cursor-pointer rounded-full px-3 py-2 text-sm text-mute hover:bg-cream/5 hover:text-cream" aria-label={`Remove ${p.name}`}>Remove</button>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -96,7 +96,7 @@ export default function Dashboard() {
         </motion.div>
 
         <motion.div {...rise(2)}>
-          <Link to="/tryon" className="group relative grid overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3a2a20] via-coal to-night p-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-10">
+          <Link to="/tryon" className="group relative grid overflow-hidden rounded-[32px] bg-gradient-to-br from-smoke via-coal to-night p-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-10">
             <div className="grid gap-3">
               <h2 className="text-[clamp(32px,4vw,48px)]">Try something on.</h2>
               <p className="max-w-[30em] text-mute">Upload a photo of you and a garment. Your new look is ready in seconds.</p>
@@ -147,7 +147,7 @@ export default function Dashboard() {
                     {h.prompt && !h.prompt.startsWith(h.name) && <span className="line-clamp-2 text-mute">{h.prompt}</span>}
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
                       {fmtDate(h.ts)}
-                      <span className="rounded-full bg-[#1f3a2a] px-2 py-0.5 text-[#8fe3b0]">Completed</span>
+                      <span className="rounded-full bg-[#e3f1e7] px-2 py-0.5 text-[#1e6b3a]">Completed</span>
                       <button className="ml-auto cursor-pointer hover:text-cream" onClick={() => remove(h.id)}>Delete</button>
                     </span>
                   </div>
@@ -159,11 +159,11 @@ export default function Dashboard() {
                 <thead className="text-mute"><tr className="border-b border-line">{['Look', 'Styling', 'Date', 'Status', ''].map((t) => <th key={t} className="px-5 py-3 font-normal">{t}</th>)}</tr></thead>
                 <tbody>
                   {history.map((h) => (
-                    <tr key={h.id} className="border-b border-line last:border-0 hover:bg-white/[.02]">
+                    <tr key={h.id} className="border-b border-line last:border-0 hover:bg-cream/[.03]">
                       <td className="px-5 py-3"><div className="flex min-w-[200px] items-center gap-3"><img src={h.person} alt="" className="h-10 w-8 flex-none rounded-md object-cover" /><img src={h.garment} alt="" className="h-10 w-10 flex-none rounded-md object-cover" /><span className="line-clamp-2">{h.name}</span></div></td>
                       <td className="max-w-[260px] truncate px-5 py-3 text-mute">{h.prompt || 'None'}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-mute">{fmtDate(h.ts)}</td>
-                      <td className="px-5 py-3"><span className="rounded-full bg-[#1f3a2a] px-2.5 py-1 text-xs text-[#8fe3b0]">Completed</span></td>
+                      <td className="px-5 py-3"><span className="rounded-full bg-[#e3f1e7] px-2.5 py-1 text-xs text-[#1e6b3a]">Completed</span></td>
                       <td className="px-5 py-3 text-right"><button className="cursor-pointer text-mute hover:text-cream" onClick={() => remove(h.id)}>Delete</button></td>
                     </tr>
                   ))}

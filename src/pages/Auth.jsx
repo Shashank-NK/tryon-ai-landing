@@ -1,11 +1,11 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { useAuth, emailOk, passwordProblems } from '../lib/auth'
 import { Art, PreviewBanner } from '../components/ui'
 import { figure, garments } from '../lib/figure'
 
-const SilkBackground = lazy(() => import('../components/SilkBackground'))
+import AuroraBackground from '../components/AuroraBackground'
 
 /* Split layout: form on the left, 3D silk and a look on the right. */
 function Shell({ title, sub, children, foot }) {
@@ -22,13 +22,11 @@ function Shell({ title, sub, children, foot }) {
         </div>
       </div>
       <div className="grain relative hidden overflow-hidden lg:sticky lg:top-0 lg:block lg:h-[100svh]">
-        <Suspense fallback={<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,#3a2a20,#0b0a09_70%)]" />}>
-          <SilkBackground base="#3a2c24" />
-        </Suspense>
+        <AuroraBackground />
         <div className="absolute inset-0 grid place-items-center p-12">
           <motion.div initial={{ opacity: 0, y: 16, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -4 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="relative w-[min(340px,70%)]">
-            <Art svg={figure(garments.blazer, '#e9e4dc')} className="aspect-[3/4] overflow-hidden rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)]" />
+            <Art svg={figure(garments.blazer, '#e9e4dc')} className="aspect-[3/4] overflow-hidden rounded-[28px] shadow-[0_40px_100px_-20px_rgba(60,45,30,.28)]" />
             <div className="glass absolute -bottom-6 -right-10 rounded-2xl px-4 py-3 text-sm">
               <b className="block font-medium text-ember">Oversized blazer</b>Generated in 14 s
             </div>
@@ -148,7 +146,7 @@ export function Signup() {
         <Field id="password" label="Password" type="password" autoComplete="new-password" value={f.password} error={err.password} onChange={set('password')} placeholder="8+ characters, a letter and a number" />
         <div className="grid gap-1">
           <label className="flex cursor-pointer items-start gap-3 text-sm text-mute">
-            <input type="checkbox" checked={f.agree} onChange={set('agree')} className="mt-0.5 h-5 w-5 flex-none accent-[#ff5a1f]" />
+            <input type="checkbox" checked={f.agree} onChange={set('agree')} className="mt-0.5 h-5 w-5 flex-none accent-[#1f1b17]" />
             I agree to the terms and to my photos being processed only to create my try-ons.
           </label>
           {err.agree && <span className="err">{err.agree}</span>}

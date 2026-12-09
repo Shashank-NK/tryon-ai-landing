@@ -60,9 +60,9 @@ export function Nav() {
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
             className="glass mx-auto mt-2 grid max-w-[1240px] gap-1 rounded-3xl p-3 md:hidden">
             {sections.map(([id, label]) => (
-              <button key={id} onClick={() => go(id)} className="cursor-pointer rounded-2xl px-4 py-3 text-left text-lg hover:bg-white/5">{label}</button>
+              <button key={id} onClick={() => go(id)} className="cursor-pointer rounded-2xl px-4 py-3 text-left text-lg hover:bg-cream/5">{label}</button>
             ))}
-            {!user && <Link to="/login" onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-lg hover:bg-white/5">Log in</Link>}
+            {!user && <Link to="/login" onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-lg hover:bg-cream/5">Log in</Link>}
           </motion.div>
         )}
       </AnimatePresence>

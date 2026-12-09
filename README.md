@@ -3,13 +3,15 @@
 React frontend for TryOn AI, an AI virtual fashion try-on platform.
 
 **Stack:** React 19 · Vite · Tailwind CSS 4 · Motion (animations) · Lenis (smooth scroll) ·
-Three.js / React Three Fiber (3D silk background) · React Router
+Canvas 2D (Aurora ribbons background) · React Router
+
+**Theme:** Ivory daylight. All colours live in `src/index.css` under `@theme`.
 
 ## Pages
 
 | Route | Page |
 |---|---|
-| `#/` | Home: 3D hero, before/after mirror, how it works, horizontal results, features, use cases, gallery, FAQ |
+| `#/` | Home: Aurora ribbons hero, before/after mirror, how it works, horizontal results, features, use cases, gallery, FAQ |
 | `#/signup`, `#/login` | Account creation (individual or business) and log in, with validation |
 | `#/forgot`, `#/reset` | Password reset flow |
 | `#/dashboard` | Overview, recent looks, history, products (business accounts) |
@@ -50,7 +52,7 @@ The old single-file landing page is kept in `legacy/index.html`.
 
 ```
 src/
-  components/   Nav, AppShell, Mirror (before/after), SilkBackground (3D), ui (Magnetic, Reveal…)
+  components/   Nav, AppShell, Mirror (before/after), AuroraBackground (2D canvas), ui (Magnetic, Reveal…)
   pages/        Home, Auth (login/signup/forgot/reset), Dashboard, TryOn
   lib/          auth (preview accounts), store (history, uploads), smooth (Lenis), figure (illustrations)
 ```
