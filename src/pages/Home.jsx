@@ -201,13 +201,23 @@ function SourcesPic() {
   )
 }
 function SpeedPic() {
-  const r = 40, c = 2 * Math.PI * r
+  // a thin timer that fills to 14 of 20 seconds, with tick marks and a marker at the tip
+  const r = 40, c = 2 * Math.PI * r, share = 14 / 20
+  const end = share * 2 * Math.PI // angle of the tip, clockwise from the top
   return (
     <div className="flex h-full items-center gap-4">
-      <svg viewBox="0 0 100 100" className="h-full -rotate-90">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#ddd5c8" strokeWidth="6" />
-        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#1f1b17" strokeWidth="6" strokeLinecap="round" strokeDasharray={c}
-          initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: 0 }} viewport={{ once: true }} transition={{ duration: 1.6, ease: 'easeInOut' }} />
+      <svg viewBox="0 0 100 100" className="h-full" aria-hidden="true">
+        <circle cx="50" cy="50" r="34" fill="#f6f3ee" />
+        {Array.from({ length: 20 }, (_, i) => {
+          const a = (i / 20) * 2 * Math.PI
+          return <line key={i} x1={50 + Math.sin(a) * 30} y1={50 - Math.cos(a) * 30} x2={50 + Math.sin(a) * (i % 5 ? 32 : 33.5)} y2={50 - Math.cos(a) * (i % 5 ? 32 : 33.5)} stroke="#cfc6b8" strokeWidth="1" />
+        })}
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#ece6dc" strokeWidth="2.5" />
+        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#1f1b17" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={c}
+          transform="rotate(-90 50 50)"
+          initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: c * (1 - share) }} viewport={{ once: true }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.circle cx={50 + Math.sin(end) * r} cy={50 - Math.cos(end) * r} r="4" fill="#1f1b17" stroke="#ffffff" strokeWidth="2"
+          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.1, duration: 0.3 }} />
       </svg>
       <div className="grid gap-1">
         <span className="font-serif text-5xl leading-none">14 s</span>
