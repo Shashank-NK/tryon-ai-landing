@@ -179,13 +179,78 @@ function Results() {
   )
 }
 
-/* ---------- features: bento with pointer glow ---------- */
+/* ---------- features: bento with pointer glow, one small picture per card ---------- */
+const tile = 'aspect-[3/4] h-full overflow-hidden rounded-xl'
+
+function IdentityPic() {
+  return (
+    <div className="flex h-full gap-2 [&>*:nth-child(4)]:hidden sm:[&>*:nth-child(4)]:block">
+      {[null, garments.trench, garments.knit, garments.slip].map((g, k) => <Art key={k} svg={figure(g, BG)} className={tile} />)}
+    </div>
+  )
+}
+function SourcesPic() {
+  const items = [[flatlay(garments.blazer, '#ffffff'), 'Product'], [flatlay(garments.oat, '#e9e1d6'), 'Flat lay'], [figure(garments.slip, BG), 'On model']]
+  return (
+    <div className="flex h-full gap-2">
+      {items.map(([svg, label]) => (
+        <div key={label} className="relative h-full">
+          <Art svg={svg} className={tile} />
+          <span className="absolute inset-x-1 bottom-1 rounded-md bg-night/75 py-0.5 text-center text-[11px] backdrop-blur">{label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+function SpeedPic() {
+  const r = 40, c = 2 * Math.PI * r
+  return (
+    <div className="flex h-full items-center gap-4">
+      <svg viewBox="0 0 100 100" className="h-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#2e2b27" strokeWidth="6" />
+        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#ff5a1f" strokeWidth="6" strokeLinecap="round" strokeDasharray={c}
+          initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: 0 }} viewport={{ once: true }} transition={{ duration: 1.6, ease: 'easeInOut' }} />
+      </svg>
+      <div className="grid gap-1">
+        <span className="font-serif text-5xl leading-none">14 s</span>
+        <span className="text-sm text-mute">a typical look</span>
+      </div>
+    </div>
+  )
+}
+function PrivatePic() {
+  return (
+    <div className="flex h-full items-center gap-3">
+      <div className="relative h-full">
+        <Art svg={figure(garments.trench, BG)} className={`${tile} blur-[6px]`} />
+        <span className="absolute inset-0 grid place-items-center">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-cream text-night">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          </span>
+        </span>
+      </div>
+      <span className="rounded-full border border-line px-3 py-1.5 text-sm text-mute">Only visible to you</span>
+    </div>
+  )
+}
+function HistoryPic() {
+  return (
+    <div className="relative h-full">
+      {[garments.charcoal, garments.knit, garments.trench].map((g, k) => (
+        <div key={k} className="absolute top-0 h-full" style={{ left: k * 34, transform: `rotate(${(k - 1) * 6}deg)`, zIndex: k }}>
+          <Art svg={figure(g, BG)} className={`${tile} shadow-[0_10px_30px_-10px_rgba(0,0,0,.8)]`} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 const feats = [
-  ['Identity preserved', 'Your face, skin tone, hair and body shape stay yours. Only the clothes change.', 'lg:col-span-2'],
-  ['Any garment photo', 'Shop listings, flat lays or on-model shots. The garment type is detected for you.', ''],
-  ['Fast results', 'Most looks are ready in under 20 seconds, with live progress while you wait.', ''],
-  ['Private by default', 'Your photos are visible only to you. Delete any upload or result in one click.', ''],
-  ['History that remembers', 'Every generation is saved to your dashboard. Download any look in full resolution.', ''],
+  ['Identity preserved', 'Your face, skin tone, hair and body shape stay yours. Only the clothes change.', 'lg:col-span-2', IdentityPic],
+  ['Any garment photo', 'Shop listings, flat lays or on-model shots. The garment type is detected for you.', '', SourcesPic],
+  ['Fast results', 'Most looks are ready in under 20 seconds, with live progress while you wait.', '', SpeedPic],
+  ['Private by default', 'Your photos are visible only to you. Delete any upload or result in one click.', '', PrivatePic],
+  ['History that remembers', 'Every generation is saved to your dashboard. Download any look in full resolution.', '', HistoryPic],
 ]
 function Features() {
   return (
@@ -193,18 +258,14 @@ function Features() {
       <div className="mx-auto max-w-[1240px]">
         <Reveal><h2 className="mb-12 max-w-[14em] text-[clamp(38px,5vw,64px)]">Made for the way you shop.</h2></Reveal>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {feats.map(([t, d, span], i) => (
+          {feats.map(([t, d, span, Pic], i) => (
             <Reveal key={t} delay={i * 0.06} className={span}>
-              <Spot className="grid h-full min-h-[220px] content-end gap-3 rounded-[28px] border border-line bg-coal p-7 transition-colors hover:border-[#4a463f]">
-                {i === 0 && (
-                  <div className="mb-auto flex gap-2" aria-hidden="true">
-                    {[null, garments.trench, garments.knit, garments.slip].map((g, k) => (
-                      <Art key={k} svg={figure(g, BG)} className="aspect-[3/4] w-20 overflow-hidden rounded-xl sm:w-24" />
-                    ))}
-                  </div>
-                )}
-                <h3 className="text-[28px]">{t}</h3>
-                <p className="max-w-[36em] text-mute">{d}</p>
+              <Spot className="grid h-full content-start gap-6 rounded-[28px] border border-line bg-coal p-7 transition-colors hover:border-[#4a463f]">
+                <div className="h-[112px] sm:h-[128px]" aria-hidden="true"><Pic /></div>
+                <div className="grid gap-2">
+                  <h3 className="text-[28px]">{t}</h3>
+                  <p className="max-w-[36em] text-mute">{d}</p>
+                </div>
               </Spot>
             </Reveal>
           ))}
