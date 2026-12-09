@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, animate, useInView, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence, useReducedMotion } from 'motion/react'
 import Mirror from '../components/Mirror'
 import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
@@ -201,11 +201,23 @@ function SourcesPic() {
   )
 }
 function SpeedPic() {
-  // a thin timer that fills to 14 of 20 seconds, with tick marks and a marker at the tip
+  // a thin timer: the arc fills slowly to 14 of 20 seconds while the number counts up with it
   const r = 40, c = 2 * Math.PI * r, share = 14 / 20
-  const end = share * 2 * Math.PI // angle of the tip, clockwise from the top
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.6 })
+  const reduce = useReducedMotion()
+  const p = useMotionValue(reduce ? 1 : 0) // 0 → 1 over the animation
+  useEffect(() => {
+    if (!inView || reduce) return
+    const run = animate(p, 1, { duration: 3.5, ease: [0.33, 0, 0.25, 1] })
+    return () => run.stop()
+  }, [inView, reduce, p])
+  const offset = useTransform(p, (v) => c * (1 - share * v))
+  const dotX = useTransform(p, (v) => 50 + Math.sin(share * v * 2 * Math.PI) * r)
+  const dotY = useTransform(p, (v) => 50 - Math.cos(share * v * 2 * Math.PI) * r)
+  const secs = useTransform(p, (v) => `${Math.round(14 * v)} s`)
   return (
-    <div className="flex h-full items-center gap-4">
+    <div ref={ref} className="flex h-full items-center gap-4">
       <svg viewBox="0 0 100 100" className="h-full" aria-hidden="true">
         <circle cx="50" cy="50" r="34" fill="#f6f3ee" />
         {Array.from({ length: 20 }, (_, i) => {
@@ -214,13 +226,11 @@ function SpeedPic() {
         })}
         <circle cx="50" cy="50" r={r} fill="none" stroke="#ece6dc" strokeWidth="2.5" />
         <motion.circle cx="50" cy="50" r={r} fill="none" stroke="#1f1b17" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={c}
-          transform="rotate(-90 50 50)"
-          initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: c * (1 - share) }} viewport={{ once: true }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
-        <motion.circle cx={50 + Math.sin(end) * r} cy={50 - Math.cos(end) * r} r="4" fill="#1f1b17" stroke="#ffffff" strokeWidth="2"
-          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.1, duration: 0.3 }} />
+          transform="rotate(-90 50 50)" style={{ strokeDashoffset: offset }} />
+        <motion.circle r="4" cx={dotX} cy={dotY} fill="#1f1b17" stroke="#ffffff" strokeWidth="2" />
       </svg>
       <div className="grid gap-1">
-        <span className="font-serif text-5xl leading-none">14 s</span>
+        <motion.span className="font-serif text-5xl leading-none tabular-nums">{secs}</motion.span>
         <span className="text-sm text-mute">a typical look</span>
       </div>
     </div>
