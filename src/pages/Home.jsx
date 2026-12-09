@@ -1,6 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useScroll, useTransform, useSpring, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence, useReducedMotion } from 'motion/react'
 import Mirror from '../components/Mirror'
 import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
@@ -301,35 +301,43 @@ function Uses() {
   )
 }
 
-/* ---------- gallery: a fanned deck that opens as it enters ---------- */
+/* ---------- gallery: a fanned deck that opens with the scroll ---------- */
 const deck = [garments.charcoal, garments.slip, garments.oat, garments.trench, garments.column]
 const deckNames = ['Charcoal overcoat', 'Rust slip dress', 'Oat cardigan', 'Camel trench', 'Black column dress']
+const deckBgs = ['#e3ddd3', '#e9e1d6', '#dfe3e6', '#dcd6cc', '#e6e1d8']
+
+// one card: its spread follows the scroll exactly, so it can never fall behind
+function DeckCard({ g, i, o, open }) {
+  const x = useTransform(open, (v) => `calc(-50% + ${o * 72 * v}%)`)
+  const rotate = useTransform(open, (v) => o * 7 * v)
+  const y = useTransform(open, (v) => Math.abs(o) * 16 * v)
+  return (
+    <motion.figure className="absolute left-1/2 top-6 m-0 w-[clamp(150px,22vw,230px)] origin-bottom hover:!z-10"
+      style={{ x, rotate, y, zIndex: 5 - Math.abs(o) }}>
+      {/* inner layer: the hover lift, with its own quick timing both ways */}
+      <motion.div className="relative origin-bottom" whileHover={{ y: -24, rotate: -o * 7 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+        <Art svg={figure(g, deckBgs[i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]" />
+        <figcaption className="absolute inset-x-2 bottom-2 truncate rounded-xl bg-night/85 px-2 py-1 text-center text-xs text-cream">{deckNames[i]}</figcaption>
+      </motion.div>
+    </motion.figure>
+  )
+}
+
 function Gallery() {
   const reduce = useReducedMotion()
+  const ref = useRef(null)
+  // 0 as the deck's top comes on screen, 1 once its top reaches just above the middle (same on every screen height)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 95%', 'start 55%'] })
+  const eased = useTransform(scrollYProgress, [0, 1], [0, 1], { clamp: true })
+  const fullyOpen = useMotionValue(1) // reduced motion: show the fan already open
+  const open = reduce ? fullyOpen : eased
   return (
     <section id="gallery" className="overflow-hidden px-[max(5vw,16px)] pb-[clamp(72px,10vw,140px)]">
       <div className="mx-auto max-w-[1240px]">
         <Reveal><h2 className="mb-6 text-center text-[clamp(38px,5vw,64px)]">From the fitting room.</h2></Reveal>
-        <motion.div className="relative mx-auto h-[clamp(300px,42vw,460px)] max-w-[900px]" initial="closed" whileInView="open" viewport={{ once: true, amount: 0.25 }}>
-          {deck.map((g, i) => {
-            const mid = (deck.length - 1) / 2, o = i - mid
-            return (
-              // outer layer: the fan opening (slow, staggered, once)
-              <motion.figure key={i} className="absolute left-1/2 top-6 m-0 w-[clamp(150px,22vw,230px)] origin-bottom hover:!z-10"
-                variants={{
-                  closed: { x: '-50%', rotate: 0, y: 0 },
-                  open: { x: `calc(-50% + ${o * (reduce ? 55 : 72)}%)`, rotate: o * 7, y: Math.abs(o) * 16, transition: { duration: 0.6, delay: 0.03 * i, ease: [0.22, 1, 0.36, 1] } },
-                }}
-                style={{ zIndex: 5 - Math.abs(o) }}>
-                {/* inner layer: the hover lift, with its own quick timing both ways */}
-                <motion.div className="relative origin-bottom" whileHover={{ y: -24, rotate: -o * 7 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-                  <Art svg={figure(g, ['#e3ddd3', '#e9e1d6', '#dfe3e6', '#dcd6cc', '#e6e1d8'][i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]" />
-                  <figcaption className="absolute inset-x-2 bottom-2 truncate rounded-xl bg-night/75 px-2 py-1 text-center text-xs text-cream backdrop-blur">{deckNames[i]}</figcaption>
-                </motion.div>
-              </motion.figure>
-            )
-          })}
-        </motion.div>
+        <div ref={ref} className="relative mx-auto h-[clamp(300px,42vw,460px)] max-w-[900px]">
+          {deck.map((g, i) => <DeckCard key={i} g={g} i={i} o={i - (deck.length - 1) / 2} open={open} />)}
+        </div>
       </div>
     </section>
   )
