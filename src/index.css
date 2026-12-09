@@ -18,7 +18,8 @@
 
 /* base rules sit in a layer so Tailwind utilities (mb-12, mt-4…) can override them */
 @layer base {
-  html { background: var(--color-night); color: var(--color-cream); }
+  /* scrollbar-gutter keeps room for the scrollbar, so the layout doesn't shift sideways when a page grows tall enough to scroll */
+  html { background: var(--color-night); color: var(--color-cream); scrollbar-gutter: stable; }
   body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased; }
   * { min-width: 0; }
   ::selection { background: var(--color-ember); color: #fff; }

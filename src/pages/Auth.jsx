@@ -21,7 +21,7 @@ function Shell({ title, sub, children, foot }) {
           {foot && <p className="text-sm text-mute">{foot}</p>}
         </div>
       </div>
-      <div className="grain relative hidden overflow-hidden lg:block">
+      <div className="grain relative hidden overflow-hidden lg:sticky lg:top-0 lg:block lg:h-[100svh]">
         <Suspense fallback={<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,#3a2a20,#0b0a09_70%)]" />}>
           <SilkBackground base="#3a2c24" />
         </Suspense>
@@ -123,7 +123,7 @@ export function Signup() {
   return (
     <Shell title="Create your account." sub="Start trying on in under a minute."
       foot={<>Already have an account? <Link to="/login" className="text-cream underline underline-offset-4">Log in</Link></>}>
-      <form className="grid gap-5" onSubmit={submit} noValidate>
+      <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
         <div role="radiogroup" aria-label="Account type" className="relative grid grid-cols-2 rounded-full border border-line p-1">
           {['individual', 'business'].map((t) => (
             <button type="button" role="radio" aria-checked={f.type === t} key={t} onClick={() => setF({ ...f, type: t })}
@@ -136,7 +136,10 @@ export function Signup() {
         <Field id="name" label="Full name" autoComplete="name" value={f.name} error={err.name} onChange={set('name')} />
         <AnimatePresence initial={false}>
           {f.type === 'business' && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            // the form's 20px grid gap is cancelled with -20px margin while collapsed,
+            // so the field opens and closes in one smooth motion with no jump at either end
+            <motion.div initial={{ height: 0, opacity: 0, marginTop: -20 }} animate={{ height: 'auto', opacity: 1, marginTop: 0 }} exit={{ height: 0, opacity: 0, marginTop: -20 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
               <Field id="business" label="Business name" autoComplete="organization" value={f.business} error={err.business} onChange={set('business')} />
             </motion.div>
           )}
