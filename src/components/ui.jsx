@@ -1,6 +1,21 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
+
+export function useToast() {
+  const [msg, setMsg] = useState('')
+  const t = useRef(null)
+  const show = (m) => { setMsg(m); clearTimeout(t.current); t.current = setTimeout(() => setMsg(''), 2200) }
+  const node = (
+    <AnimatePresence>
+      {msg && (
+        <motion.div role="status" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
+          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-cream px-5 py-3 text-sm font-medium text-night shadow-2xl">{msg}</motion.div>
+      )}
+    </AnimatePresence>
+  )
+  return [show, node]
+}
 
 export function Logo({ className = '' }) {
   return (

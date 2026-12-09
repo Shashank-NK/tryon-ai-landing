@@ -7,11 +7,11 @@ export const PRODUCTS_KEY = 'tryon.preview.products'
 // Example entries so a new account's dashboard isn't empty. Marked as samples.
 const day = 86400000
 export const sampleHistory = () => [
-  ['Belted trench', 'Outerwear', garments.trench, 1],
-  ['Rib-knit cardigan', 'Tops', garments.knit, 3],
-  ['Rust slip dress', 'One-piece', garments.slip, 6],
-].map(([name, category, g, ago], i) => ({
-  id: `sample-${i}`, ts: Date.now() - ago * day, name, category, status: 'COMPLETED', sample: true,
+  ['Belted trench', 'Belt it at the waist', garments.trench, 1],
+  ['Rib-knit cardigan', 'Wear it open, sleeves pushed up', garments.knit, 3],
+  ['Rust slip dress', '', garments.slip, 6],
+].map(([name, prompt, g, ago], i) => ({
+  id: `sample-${i}`, ts: Date.now() - ago * day, name, prompt, status: 'COMPLETED', sample: true,
   person: svgUrl(figure(null)), garment: svgUrl(flatlay(g)), result: svgUrl(figure(g)),
 }))
 

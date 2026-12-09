@@ -12,8 +12,9 @@ Three.js / React Three Fiber (3D silk background) · React Router
 | `#/` | Home: 3D hero, before/after mirror, how it works, horizontal results, features, use cases, gallery, FAQ |
 | `#/signup`, `#/login` | Account creation (individual or business) and log in, with validation |
 | `#/forgot`, `#/reset` | Password reset flow |
-| `#/dashboard` | Overview, recent looks, history, products (business accounts), profile settings |
-| `#/tryon` | Try-on studio: drag-and-drop uploads, validation, progress, result, download |
+| `#/dashboard` | Overview, recent looks, history, products (business accounts) |
+| `#/account`, `#/account/data` | Profile details; privacy and data deletion (opened from the profile menu, bottom left) |
+| `#/tryon` | Try-on studio: one person photo, up to 6 garments per message, a chat box for styling instructions, progress per look, download and restyle |
 
 ## Preview mode
 

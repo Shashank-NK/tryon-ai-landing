@@ -2,71 +2,169 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import AppShell from '../components/AppShell'
-import { PreviewBanner, Magnetic } from '../components/ui'
-import { figure, garments, svgUrl } from '../lib/figure'
+import { figure, garments as sampleGarments, svgUrl } from '../lib/figure'
 import { HISTORY_KEY, sampleHistory, useStoredList, checkImage, thumb, download, MAX_MB } from '../lib/store'
 
-// Matches the categories the FASHN v1.6 API accepts (auto | tops | bottoms | one-pieces).
-const CATEGORIES = [['auto', 'Detect automatically'], ['tops', 'Top or outerwear'], ['bottoms', 'Bottoms'], ['one-pieces', 'Dress or one-piece']]
-const STAGES = [['PENDING', 'Queued'], ['PROCESSING', 'Fitting the garment'], ['COMPLETED', 'Done']]
+// One person photo, many garments, and a chat box for styling instructions.
+// FASHN's Try-On Max model takes a free-text `prompt` (e.g. "tuck in the shirt")
+// and detects the garment type itself, so no category is asked for.
 
-function Dropzone({ id, title, hint, value, onFile, onClear, error }) {
+const MAX_GARMENTS = 6
+const SUGGESTIONS = ['Tuck in the shirt', 'Roll up the sleeves', 'Wear it open', 'Belt it at the waist', 'Make the fit relaxed']
+const SAMPLE_LOOKS = [sampleGarments.trench, sampleGarments.blazer, sampleGarments.knit, sampleGarments.slip, sampleGarments.charcoal, sampleGarments.oat]
+const uid = () => crypto.randomUUID()
+
+const UploadIcon = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" /></svg>
+
+/* ---------- the person photo, left panel ---------- */
+function PersonPanel({ person, setPerson, error, setError, flash }) {
   const input = useRef(null)
   const [over, setOver] = useState(false)
-  const pick = (f) => f && onFile(f)
+  const take = async (file) => {
+    try {
+      const { url, img } = await checkImage(file)
+      setPerson((old) => { if (old) URL.revokeObjectURL(old.url); return { url, img, thumb: thumb(img, 360), w: img.naturalWidth, h: img.naturalHeight } })
+      setError('')
+    } catch (m) { setError(m) }
+  }
   return (
-    <div className="grid gap-2">
-      <div className="flex items-baseline justify-between gap-3"><h2 className="text-2xl">{title}</h2>{value && <span className="text-xs text-mute">{value.w} × {value.h}</span>}</div>
-      <div
-        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]) }}
-        className={`relative aspect-[3/4] overflow-hidden rounded-[24px] border transition-colors ${over ? 'border-ember bg-ember/10' : error ? 'border-[#ff6b5a]' : 'border-dashed border-[#4a463f] bg-coal'} ${value ? 'border-solid' : ''}`}>
+    <motion.div animate={flash ? { x: [0, -8, 8, -5, 5, 0] } : {}} transition={{ duration: 0.45 }} className="grid content-start gap-3">
+      <div className="flex items-baseline justify-between"><h2 className="text-2xl">Your photo</h2>{person && <span className="text-xs text-mute">{person.w} × {person.h}</span>}</div>
+      <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]) }}
+        className={`relative mx-auto aspect-[3/4] w-full max-w-[200px] overflow-hidden rounded-[24px] border transition-colors lg:max-w-none ${over ? 'border-ember bg-ember/10' : error || flash ? 'border-[#ff6b5a]' : person ? 'border-line' : 'border-dashed border-[#4a463f] bg-coal'}`}>
         <AnimatePresence mode="wait">
-          {value ? (
-            <motion.div key={value.url} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="absolute inset-0">
-              <img src={value.url} alt={`${title} preview`} className="h-full w-full object-cover" />
+          {person ? (
+            <motion.div key={person.url} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="absolute inset-0">
+              <img src={person.url} alt="Your photo" className="h-full w-full object-cover" />
               <div className="absolute inset-x-3 bottom-3 flex gap-2">
                 <button onClick={() => input.current.click()} className="flex-1 cursor-pointer rounded-full bg-cream py-2.5 text-sm font-medium text-night">Replace</button>
-                <button onClick={onClear} className="cursor-pointer rounded-full bg-night/70 px-4 text-sm backdrop-blur hover:bg-night">Remove</button>
+                <button onClick={() => setPerson((old) => { if (old) URL.revokeObjectURL(old.url); return null })} className="cursor-pointer rounded-full bg-night/70 px-4 text-sm backdrop-blur hover:bg-night">Remove</button>
               </div>
             </motion.div>
           ) : (
             <motion.button key="empty" type="button" onClick={() => input.current.click()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="absolute inset-0 grid cursor-pointer place-content-center justify-items-center gap-3 p-6 text-center">
-              <motion.span animate={over ? { scale: 1.15, rotate: 8 } : { scale: 1, rotate: 0 }} className="grid h-14 w-14 place-items-center rounded-full bg-cream text-night">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" /></svg>
-              </motion.span>
-              <span className="font-medium">Drop an image or click to browse</span>
-              <span className="text-sm text-mute">{hint}</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-cream text-night"><UploadIcon /></span>
+              <span className="font-medium">Add a photo of yourself</span>
+              <span className="text-sm text-mute">Front-facing, full body or knees up</span>
             </motion.button>
           )}
         </AnimatePresence>
       </div>
-      <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
-      <AnimatePresence>{error && <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="err" role="alert">{error}</motion.p>}</AnimatePresence>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload your photo" onChange={(e) => { take(e.target.files?.[0]); e.target.value = '' }} />
+      <AnimatePresence>{error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="err" role="alert">{error}</motion.p>}</AnimatePresence>
+      <p className="text-xs text-mute">JPG, PNG or WebP up to {MAX_MB} MB. Preview mode: results are sample illustrations until the AI engine is connected.</p>
+    </motion.div>
+  )
+}
+
+/* ---------- one generated look inside an assistant message ---------- */
+function LookCard({ item, onRestyle }) {
+  const r = 22, c = 2 * Math.PI * r
+  return (
+    <div className="grid gap-2">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-smoke">
+        <img src={item.garment} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${item.status === 'COMPLETED' ? 'opacity-0' : 'opacity-25 blur-sm'}`} />
+        {item.status !== 'COMPLETED' ? (
+          <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-center" aria-live="polite">
+            <div className="relative h-14 w-14">
+              <svg viewBox="0 0 50 50" className="h-full w-full -rotate-90"><circle cx="25" cy="25" r={r} fill="none" stroke="#2e2b27" strokeWidth="3" />
+                <motion.circle cx="25" cy="25" r={r} fill="none" stroke="#ff5a1f" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - item.pct / 100) }} /></svg>
+              <span className="absolute inset-0 grid place-items-center text-xs">{Math.round(item.pct)}%</span>
+            </div>
+            <span className="text-xs text-mute">{item.status === 'PENDING' ? 'Queued' : 'Fitting the garment'}</span>
+          </div>
+        ) : (
+          <>
+            <motion.img src={item.result} alt="Try-on result" className="absolute inset-0 h-full w-full object-cover"
+              initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }} />
+            <span className="absolute left-2 top-2 rounded-full bg-night/70 px-2 py-0.5 text-[11px] backdrop-blur">Sample</span>
+            <div className="absolute bottom-2 right-2 flex gap-1.5">
+              <button onClick={onRestyle} aria-label="Restyle this garment" title="Restyle this garment"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-night/75 text-cream backdrop-blur transition-colors hover:bg-night">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5" /></svg>
+              </button>
+              <button onClick={() => download(item.result, 'tryon-look.svg')} aria-label="Download look" title="Download look"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember hover:text-white">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></svg>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   )
 }
 
-function Progress({ stage, pct }) {
-  const r = 52, c = 2 * Math.PI * r
-  const idx = STAGES.findIndex((s) => s[0] === stage)
+/* ---------- the composer, styled like a chat input ---------- */
+function Composer({ attached, setAttached, text, setText, onSend, canSend, hint, taRef }) {
+  const fileRef = useRef(null)
+  const [err, setErr] = useState('')
+  const [over, setOver] = useState(false)
+
+  const addFiles = async (files) => {
+    const list = [...(files || [])]
+    if (!list.length) return
+    const room = MAX_GARMENTS - attached.length
+    if (room <= 0) return setErr(`You can add up to ${MAX_GARMENTS} garments at a time.`)
+    const out = []; let problem = ''
+    for (const f of list.slice(0, room)) {
+      try { const { url, img } = await checkImage(f); out.push({ id: uid(), src: thumb(img, 480) }); URL.revokeObjectURL(url) }
+      catch (m) { problem = `${f.name}: ${m}` }
+    }
+    if (list.length > room) problem = `Only ${MAX_GARMENTS} garments fit in one message. The rest were left out.`
+    setErr(problem)
+    if (out.length) setAttached((a) => [...a, ...out])
+  }
+
+  // grow with the text, up to about 8 lines
+  useEffect(() => {
+    const t = taRef.current; if (!t) return
+    t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'
+  }, [text, taRef])
+
   return (
-    <div className="grid justify-items-center gap-6 py-6 text-center" aria-live="polite">
-      <div className="relative h-36 w-36">
-        <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-          <circle cx="60" cy="60" r={r} fill="none" stroke="#2e2b27" strokeWidth="4" />
-          <motion.circle cx="60" cy="60" r={r} fill="none" stroke="#ff5a1f" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ ease: 'easeOut' }} />
-        </svg>
-        <span className="absolute inset-0 grid place-items-center font-serif text-4xl">{Math.round(pct)}%</span>
+    <div className="grid gap-2">
+      <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files) }}
+        className={`rounded-[26px] border bg-coal p-2.5 shadow-[0_20px_60px_-30px_rgba(0,0,0,.9)] transition-colors focus-within:border-[#5a554d] ${over ? 'border-ember bg-ember/5' : 'border-line'}`}>
+        <AnimatePresence initial={false}>
+          {attached.length > 0 && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="flex flex-wrap gap-2 px-1.5 pb-2 pt-1.5">
+                <AnimatePresence>
+                  {attached.map((g) => (
+                    <motion.div layout key={g.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} className="group relative">
+                      <img src={g.src} alt="Garment" className="h-[72px] w-[60px] rounded-xl border border-line object-cover" />
+                      <button onClick={() => setAttached((a) => a.filter((x) => x.id !== g.id))} aria-label="Remove garment"
+                        className="absolute -right-1.5 -top-1.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-line bg-night text-xs text-cream hover:bg-ember">×</button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <textarea ref={taRef} rows={1} value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend() } }}
+          placeholder={attached.length ? 'How should it be styled? (optional)' : 'Add garments with +, then describe the styling…'}
+          aria-label="Styling instructions"
+          className="block max-h-[200px] w-full resize-none bg-transparent px-3 py-2.5 text-[16px] leading-6 text-cream outline-none placeholder:text-mute" />
+        <div className="flex items-center gap-2 px-1">
+          <button onClick={() => fileRef.current.click()} aria-label="Add garments" title="Add garments"
+            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line text-cream transition-colors hover:border-cream hover:bg-white/5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          <span className="text-xs text-mute">{attached.length ? `${attached.length} of ${MAX_GARMENTS} garments` : `Up to ${MAX_GARMENTS} garments`}</span>
+          <motion.button onClick={onSend} disabled={!canSend} aria-label="Generate try-on" whileTap={{ scale: 0.92 }}
+            className="ml-auto grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-cream text-night transition-colors hover:bg-ember hover:text-white disabled:cursor-not-allowed disabled:bg-smoke disabled:text-mute">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          </motion.button>
+        </div>
+        <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload garments" onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
       </div>
-      <ol className="flex flex-wrap justify-center gap-2 text-sm">
-        {STAGES.map(([k, label], i) => (
-          <li key={k} className={`rounded-full px-3 py-1.5 transition-colors ${i < idx ? 'bg-cream/10 text-cream' : i === idx ? 'bg-ember text-night' : 'text-mute'}`}>{label}</li>
-        ))}
-      </ol>
-      <p className="max-w-[28em] text-sm text-mute">You can leave this page. The look is saved to your history when it's ready.</p>
+      <AnimatePresence>{(err || hint) && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={err ? 'err px-3' : 'px-3 text-xs text-mute'} role={err ? 'alert' : undefined}>{err || hint}</motion.p>}</AnimatePresence>
     </div>
   )
 }
@@ -74,119 +172,119 @@ function Progress({ stage, pct }) {
 export default function TryOn() {
   const [, setHistory] = useStoredList(HISTORY_KEY, sampleHistory())
   const [person, setPerson] = useState(null)
-  const [garment, setGarment] = useState(null)
-  const [errs, setErrs] = useState({})
-  const [category, setCategory] = useState('auto')
-  const [name, setName] = useState('')
-  const [stage, setStage] = useState('IDLE')
-  const [pct, setPct] = useState(0)
-  const [result, setResult] = useState(null)
-  const timer = useRef(null)
+  const [personErr, setPersonErr] = useState('')
+  const [flash, setFlash] = useState(0)
+  const [attached, setAttached] = useState([])
+  const [text, setText] = useState('')
+  const [thread, setThread] = useState([])
+  const timers = useRef([])
+  const endRef = useRef(null)
+  const taRef = useRef(null)
+  const lookNo = useRef(0)
 
-  useEffect(() => () => clearInterval(timer.current), [])
+  useEffect(() => () => timers.current.forEach(clearInterval), [])
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [thread.length])
 
-  const load = (which, set) => async (file) => {
-    try {
-      const { url, img } = await checkImage(file)
-      set((old) => { if (old) URL.revokeObjectURL(old.url); return { url, img, w: img.naturalWidth, h: img.naturalHeight, file } })
-      setErrs((e) => ({ ...e, [which]: '' }))
-      setResult(null); setStage('IDLE')
-    } catch (m) { setErrs((e) => ({ ...e, [which]: m })) }
-  }
-  const clear = (which, set) => () => { set((old) => { if (old) URL.revokeObjectURL(old.url); return null }); setResult(null); setStage('IDLE') }
+  const canSend = attached.length > 0
+  const hint = !person && attached.length ? 'Add your photo on the left to generate.' : ''
 
-  const busy = stage === 'PENDING' || stage === 'PROCESSING'
-  const ready = person && garment && !busy
+  const patch = (msgId, itemId, p) => setThread((t) => t.map((m) => m.id !== msgId ? m : { ...m, items: m.items.map((it) => it.id === itemId ? { ...it, ...p } : it) }))
 
-  // PREVIEW: walks through the same states the backend will report
-  // (PENDING → PROCESSING → COMPLETED / FAILED). In Milestone 4 this becomes
-  // POST /api/generations, then polling GET /api/generations/:id.
-  const generate = () => {
-    if (!ready) return
-    setResult(null); setStage('PENDING'); setPct(4)
-    let p = 4
-    clearInterval(timer.current)
-    timer.current = setInterval(() => {
-      p += p < 20 ? 3 : p < 80 ? 2.2 : 0.9
-      if (p > 12) setStage('PROCESSING')
-      if (p >= 100) {
-        clearInterval(timer.current)
-        try {
-          const label = name.trim() || 'Untitled look'
-          const sample = svgUrl(figure(garments.trench))
-          const item = {
-            id: crypto.randomUUID(), ts: Date.now(), name: label,
-            category: CATEGORIES.find((c) => c[0] === category)[1], status: 'COMPLETED', sample: true,
-            person: thumb(person.img, 240), garment: thumb(garment.img, 240), result: sample,
+  // PREVIEW: each garment walks through the states the backend will report
+  // (PENDING → PROCESSING → COMPLETED). In Milestone 4 this becomes one
+  // POST /api/generations per garment, then polling GET /api/generations/:id.
+  const send = () => {
+    if (!canSend) return
+    if (!person) { setPersonErr('Add a photo of yourself first.'); setFlash((f) => f + 1); return }
+    const prompt = text.trim()
+    const userMsg = { id: uid(), role: 'user', text: prompt, garments: attached }
+    const botId = uid()
+    const items = attached.map((g, i) => ({ id: uid(), garment: g.src, status: 'PENDING', pct: 2, delay: i * 700 }))
+    setThread((t) => [...t, userMsg, { id: botId, role: 'ai', prompt, items }])
+    setAttached([]); setText('')
+
+    items.forEach((it) => {
+      const start = setTimeout(() => {
+        let p = 2
+        const iv = setInterval(() => {
+          p += p < 20 ? 3.2 : p < 80 ? 2.4 : 1
+          if (p >= 100) {
+            clearInterval(iv)
+            const look = SAMPLE_LOOKS[lookNo.current++ % SAMPLE_LOOKS.length]
+            const result = svgUrl(figure(look))
+            patch(botId, it.id, { status: 'COMPLETED', pct: 100, result })
+            setHistory((h) => [{ id: uid(), ts: Date.now(), name: prompt ? prompt.slice(0, 40) : 'Untitled look', prompt, status: 'COMPLETED', sample: true, person: person.thumb, garment: it.garment, result }, ...h])
+            return
           }
-          setHistory((h) => [item, ...h])
-          setResult(item); setStage('COMPLETED'); setPct(100)
-        } catch {
-          setStage('FAILED')
-        }
-        return
-      }
-      setPct(p)
-    }, 120)
+          patch(botId, it.id, { status: p > 10 ? 'PROCESSING' : 'PENDING', pct: p })
+        }, 110)
+        timers.current.push(iv)
+      }, it.delay)
+      timers.current.push(start)
+    })
   }
 
-  const another = () => { clear('garment', setGarment)(); setName(''); setPct(0) }
+  const restyle = (src) => {
+    setAttached((a) => (a.length >= MAX_GARMENTS || a.some((x) => x.src === src)) ? a : [...a, { id: uid(), src }])
+    setTimeout(() => taRef.current?.focus(), 50)
+  }
 
   return (
-    <AppShell>
-      <div className="grid gap-10">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="grid gap-3">
-          <h1 className="text-[clamp(44px,6vw,72px)]">Try-on studio.</h1>
-          <p className="max-w-[36em] text-mute">Add a photo of yourself and a garment. JPG, PNG or WebP up to {MAX_MB} MB, at least 256 px on each side.</p>
-        </motion.div>
+    <AppShell wide>
+      <div className="grid lg:h-[100svh] lg:grid-cols-[340px_minmax(0,1fr)]">
+        <aside className="border-b border-line px-[max(4vw,16px)] py-6 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-6 lg:py-10" data-lenis-prevent>
+          <PersonPanel person={person} setPerson={setPerson} error={personErr} setError={setPersonErr} flash={flash} key={flash ? `f${flash}` : 'p'} />
+        </aside>
 
-        <PreviewBanner>Preview mode: your images stay in this browser and the result is a sample illustration. Real AI results arrive when the try-on engine is connected.</PreviewBanner>
-
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
-          <Dropzone id="person" title="Your photo" hint="Front-facing, full body or knees up" value={person} error={errs.person} onFile={load('person', setPerson)} onClear={clear('person', setPerson)} />
-          <Dropzone id="garment" title="The garment" hint="Product photo, flat lay or on a model" value={garment} error={errs.garment} onFile={load('garment', setGarment)} onClear={clear('garment', setGarment)} />
-
-          <div className="grid content-start gap-2 sm:col-span-2 xl:col-span-1">
-            <h2 className="text-2xl">Your look</h2>
-            <div className="grid min-h-[420px] content-center rounded-[24px] border border-line bg-coal p-6">
-              <AnimatePresence mode="wait">
-                {stage === 'IDLE' && (
-                  <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-5">
-                    <div className="field"><label htmlFor="look">Name this look (optional)</label><input id="look" className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Camel trench, Saturday" /></div>
-                    <div className="field"><label htmlFor="cat">Garment type</label>
-                      <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-                        {CATEGORIES.map(([v, l]) => <option key={v} value={v} className="bg-coal">{l}</option>)}
-                      </select>
-                    </div>
-                    <Magnetic><button className="btn btn-solid w-full" disabled={!ready} onClick={generate}>Generate try-on</button></Magnetic>
-                    {!ready && <p className="text-center text-sm text-mute">{!person && !garment ? 'Add both images to continue.' : !person ? 'Add your photo to continue.' : 'Add a garment to continue.'}</p>}
-                  </motion.div>
-                )}
-                {busy && <motion.div key="busy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Progress stage={stage} pct={pct} /></motion.div>}
-                {stage === 'FAILED' && (
-                  <motion.div key="fail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid justify-items-center gap-4 text-center" role="alert">
-                    <h3 className="text-3xl">That didn't work.</h3>
-                    <p className="text-mute">The look couldn't be generated. You weren't charged a credit. Try again, or use a clearer photo.</p>
-                    <button className="btn btn-solid" onClick={generate}>Try again</button>
-                  </motion.div>
-                )}
-                {stage === 'COMPLETED' && result && (
-                  <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.7 }} className="grid gap-4">
-                    <div className="relative mx-auto w-full max-w-[380px] overflow-hidden rounded-[20px]">
-                      <motion.img src={result.result} alt={`Try-on result: ${result.name}`} className="aspect-[3/4] w-full object-cover" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }} />
-                      <span className="absolute left-3 top-3 rounded-full bg-night/70 px-2.5 py-1 text-xs backdrop-blur">Sample result</span>
-                    </div>
-                    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
-                      <button className="btn btn-solid" onClick={() => download(result.result, 'tryon-look.svg')}>Download</button>
-                      <button className="btn btn-ghost" onClick={another}>Try another outfit</button>
-                    </div>
-                    <Link to="/dashboard" className="text-center text-sm text-mute hover:text-cream">Saved to your history →</Link>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+        <section className="flex min-h-[70svh] flex-col lg:min-h-0">
+          <div className="flex-1 overflow-y-auto px-[max(4vw,16px)] lg:px-10" data-lenis-prevent>
+            <div className="mx-auto flex min-h-full max-w-[760px] flex-col py-8 lg:py-10">
+              {thread.length === 0 ? (
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="my-auto grid justify-items-center gap-6 py-10 text-center">
+                  <h1 className="text-[clamp(40px,5vw,60px)]">What are we trying on?</h1>
+                  <p className="max-w-[30em] text-mute">Add your photo, attach one or more garments with <b className="font-medium text-cream">+</b>, and tell us how to style them. Each garment becomes its own look.</p>
+                  <div className="flex max-w-[560px] flex-wrap justify-center gap-2">
+                    {SUGGESTIONS.map((s) => (
+                      <button key={s} onClick={() => { setText(s); taRef.current?.focus() }} className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm text-mute transition-colors hover:border-cream hover:text-cream">{s}</button>
+                    ))}
+                  </div>
+                </motion.div>
+              ) : (
+                <div className="grid gap-8">
+                  {thread.map((m) => m.role === 'user' ? (
+                    <motion.div key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="grid justify-items-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {m.garments.map((g) => <img key={g.id} src={g.src} alt="Garment" className="h-16 w-[52px] rounded-lg border border-line object-cover" />)}
+                      </div>
+                      {m.text && <p className="max-w-[80%] rounded-[20px] rounded-br-md bg-smoke px-4 py-2.5">{m.text}</p>}
+                    </motion.div>
+                  ) : (
+                    <motion.div key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="grid gap-3">
+                      <div className="flex items-center gap-2.5 text-sm">
+                        <span className="grid h-7 w-7 place-items-center rounded-full bg-ember font-serif text-base text-night">T</span>
+                        <span className="text-mute">
+                          {m.items.every((i) => i.status === 'COMPLETED')
+                            ? `${m.items.length === 1 ? 'Your look is' : `All ${m.items.length} looks are`} ready${m.prompt ? `, styled: “${m.prompt}”` : ''}.`
+                            : `Creating ${m.items.length} ${m.items.length === 1 ? 'look' : 'looks'}…`}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                        {m.items.map((it) => <LookCard key={it.id} item={it} onRestyle={() => restyle(it.garment)} />)}
+                      </div>
+                      {m.items.every((i) => i.status === 'COMPLETED') && <Link to="/dashboard" className="text-sm text-mute hover:text-cream">Saved to your history →</Link>}
+                    </motion.div>
+                  ))}
+                  <div ref={endRef} />
+                </div>
+              )}
             </div>
           </div>
-        </div>
+          <div className="sticky bottom-0 bg-gradient-to-t from-night via-night to-night/0 px-[max(4vw,16px)] pb-5 pt-3 lg:px-10">
+            <div className="mx-auto max-w-[760px]">
+              <Composer attached={attached} setAttached={setAttached} text={text} setText={setText} onSend={send} canSend={canSend} hint={hint} taRef={taRef} />
+            </div>
+          </div>
+        </section>
       </div>
     </AppShell>
   )
