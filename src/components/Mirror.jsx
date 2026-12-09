@@ -4,7 +4,10 @@ import { Art } from './ui'
 
 // Before/after "fitting-room mirror": drag the seam to compare.
 // The card tilts in 3D with the pointer.
-export default function Mirror({ before, after, labels = ['Your photo', 'Try-on'], className = '' }) {
+// before/after are SVG strings or photo URLs (photo URLs don't start with '<')
+const pic = (v, pos) => (v.trimStart().startsWith('<') ? { svg: v } : { src: v, pos, eager: true })
+
+export default function Mirror({ before, after, pos, labels = ['Your photo', 'Try-on'], className = '' }) {
   const box = useRef(null)
   const [x, setX] = useState(50)
   const touched = useRef(false)
@@ -42,9 +45,9 @@ export default function Mirror({ before, after, labels = ['Your photo', 'Try-on'
       <motion.div ref={box} onPointerMove={tilt} onPointerLeave={() => { px.set(0); py.set(0) }}
         style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }}
         className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-smoke shadow-[0_40px_120px_-30px_rgba(60,45,30,.28)]">
-        <Art svg={before} className="absolute inset-0" />
+        <Art {...pic(before, pos)} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${x}%)` }}>
-          <Art svg={after} className="absolute inset-0" />
+          <Art {...pic(after, pos)} className="absolute inset-0" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white" style={{ left: `${x}%` }}>
           <div className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1f1b17] shadow-lg">

@@ -3,3 +3,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# your original sample pictures (the site uses the web copies in public/samples)
+sample-originals/

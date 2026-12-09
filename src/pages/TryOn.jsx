@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import AppShell from '../components/AppShell'
 import { figure, garments as sampleGarments, models as sampleModels, svgUrl } from '../lib/figure'
+import { set } from '../lib/samples'
 import { HISTORY_KEY, sampleHistory, useStoredList, checkImage, thumb, download, MAX_MB } from '../lib/store'
 
 // Everything happens in the chat box: attach your photo and/or garments with +, then describe it.
@@ -293,10 +294,10 @@ export default function TryOn() {
                 </p>
                 {/* the two ways, at a glance */}
                 <div className="grid w-full max-w-[520px] gap-3 sm:grid-cols-2" aria-hidden="true">
-                  {[['On you', 'Your photo + garment', [null, sampleModels[0]]], ['On AI models', 'Garment + “on 3 models”', [sampleModels[1], sampleModels[2], sampleModels[3]]]].map(([t, s, ms]) => (
+                  {[['On you', 'Your photo + garment', [set.shirt.before, set.shirt.after]], ['On AI models', 'Garment + “on 3 models”', [sampleModels[1], sampleModels[2], sampleModels[3]]]].map(([t, s, ms]) => (
                     <div key={t} className="flex items-center gap-3 rounded-2xl border border-line bg-coal p-3 text-left">
                       <div className="flex -space-x-3">
-                        {ms.map((m, i) => <img key={i} src={svgUrl(m ? figure(sampleGarments.slip, '#ece6dc', m) : figure(null))} alt="" className="h-14 w-10 rounded-lg border-2 border-coal object-cover" />)}
+                        {ms.map((m, i) => <img key={i} src={typeof m === 'string' ? m : svgUrl(figure(sampleGarments.slip, '#ece6dc', m))} alt="" className="h-14 w-10 rounded-lg border-2 border-coal object-cover" />)}
                       </div>
                       <span className="grid"><span className="text-sm font-medium">{t}</span><span className="text-xs text-mute">{s}</span></span>
                     </div>

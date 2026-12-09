@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { figure, flatlay, garments, svgUrl } from './figure'
+import { sets } from './samples'
 
 export const HISTORY_KEY = 'tryon.preview.history'
 export const PRODUCTS_KEY = 'tryon.preview.products'
@@ -7,12 +7,12 @@ export const PRODUCTS_KEY = 'tryon.preview.products'
 // Example entries so a new account's dashboard isn't empty. Marked as samples.
 const day = 86400000
 export const sampleHistory = () => [
-  ['Belted trench', 'Belt it at the waist', garments.trench, 1],
-  ['Rib-knit cardigan', 'Wear it open, sleeves pushed up', garments.knit, 3],
-  ['Rust slip dress', '', garments.slip, 6],
-].map(([name, prompt, g, ago], i) => ({
-  id: `sample-${i}`, ts: Date.now() - ago * day, name, prompt, status: 'COMPLETED', sample: true,
-  person: svgUrl(figure(null)), garment: svgUrl(flatlay(g)), result: svgUrl(figure(g)),
+  ['suit', 'Keep the tie, jacket buttoned', 1],
+  ['gown', '', 3],
+  ['knit', 'Collar out over the jumper', 6],
+].map(([key, prompt, ago], i) => ({ g: sets.find((x) => x.key === key), prompt, ago, i })).map(({ g, prompt, ago, i }) => ({
+  id: `sample-${i}`, ts: Date.now() - ago * day, name: g.name, prompt, kind: 'tryon', status: 'COMPLETED', sample: true,
+  person: g.before, garment: g.garment, result: g.after,
 }))
 
 // Small persisted lists for preview mode (history, products).

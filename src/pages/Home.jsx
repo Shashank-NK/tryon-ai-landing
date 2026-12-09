@@ -6,6 +6,7 @@ import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
 import { figure, flatlay, garments, models } from '../lib/figure'
 import { scrollToId } from '../lib/smooth'
+import { set, sets } from '../lib/samples'
 import AuroraBackground from '../components/AuroraBackground'
 
 const BG = '#e9e4dc'
@@ -39,11 +40,11 @@ function Hero() {
 
         <motion.div className="relative mx-auto w-full max-w-[460px]" initial={{ opacity: 0, scale: 0.92, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}>
-          <Mirror before={figure(null, BG)} after={figure(garments.trench, BG)} />
+          <Mirror before={set.shirt.before} after={set.shirt.after} pos={set.shirt.pos} />
           <motion.div className="glass absolute -left-2 top-6 grid w-24 gap-2 rounded-2xl p-2 text-[13px] sm:-left-10 sm:top-8 sm:w-32 sm:p-2.5" aria-hidden="true"
             animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
-            <Art svg={flatlay(garments.trench)} className="aspect-square overflow-hidden rounded-xl" />
-            <span className="text-mute">Camel trench</span>
+            <Art src={set.shirt.garment} className="aspect-square overflow-hidden rounded-xl bg-white" />
+            <span className="text-mute">{set.shirt.name}</span>
           </motion.div>
           <motion.div className="absolute -right-3 top-[44%] grid gap-0.5 rounded-2xl border border-line bg-coal px-4 py-3 text-[13px] text-cream shadow-2xl sm:-right-8" aria-hidden="true"
             animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
@@ -57,7 +58,7 @@ function Hero() {
 
 /* ---------- marquee ---------- */
 function Strip() {
-  const items = ['Trench coats', 'Tailoring', 'Knitwear', 'Slip dresses', 'Denim', 'Outerwear', 'Shirts', 'Evening wear']
+  const items = ['Shirts', 'Tailoring', 'Knitwear', 'Co-ords', 'Dresses', 'Ethnic wear', 'Hoodies', 'Evening wear']
   const row = [...items, ...items]
   return (
     <div className="overflow-hidden border-y border-line py-5" aria-hidden="true">
@@ -72,9 +73,9 @@ function Strip() {
 
 /* ---------- how it works: sticky title, steps draw a progress line ---------- */
 const steps = [
-  ['Upload your photo', 'A clear, front-facing photo works best. Full body or from the knees up.', 'JPG, PNG or WebP, up to 10 MB', figure(null, BG)],
-  ['Add a garment', 'Drop in a product photo, a flat lay or a shot of someone wearing it.', 'Tops, bottoms, dresses and outerwear', flatlay(garments.black, BG)],
-  ['Generate your look', 'Our model fits the garment to your pose and build, then you download it.', 'Ready in under 20 seconds', figure(garments.black, BG)],
+  ['Upload your photo', 'A clear, front-facing photo works best. Full body or from the knees up.', 'JPG, PNG or WebP, up to 10 MB', set.suit.before],
+  ['Add a garment', 'Drop in a product photo, a flat lay or a shot of someone wearing it.', 'Tops, bottoms, dresses and outerwear', set.suit.garment],
+  ['Generate your look', 'Our model fits the garment to your pose and build, then you download it.', 'Ready in under 20 seconds', set.suit.after],
 ]
 function How() {
   const ref = useRef(null)
@@ -92,7 +93,7 @@ function How() {
           {steps.map(([t, d, s, pic], i) => (
             <Reveal key={t} delay={i * 0.05}>
               <Spot className="grid gap-5 rounded-[28px] border border-line bg-coal p-5 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
-                <Art svg={pic} className="aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[3/4]" />
+                <Art src={pic} pos={set.suit.pos} className="aspect-[4/5] overflow-hidden rounded-2xl bg-white sm:aspect-[3/4]" />
                 <div className="grid gap-2">
                   <h3 className="text-3xl">{t}</h3>
                   <p className="text-mute">{d}</p>
@@ -108,16 +109,7 @@ function How() {
 }
 
 /* ---------- results: pinned horizontal scroll ---------- */
-const looks = [
-  ['Belted trench', 'Outerwear', garments.trench],
-  ['Oversized blazer', 'Tailoring', garments.blazer],
-  ['Rib-knit cardigan', 'Knitwear', garments.knit],
-  ['Rust slip dress', 'Dresses', garments.slip],
-  ['Charcoal overcoat', 'Outerwear', garments.charcoal],
-  ['Oat cardigan', 'Knitwear', garments.oat],
-  ['Black blazer', 'Tailoring', garments.black],
-  ['Column dress', 'Dresses', garments.column],
-]
+const looks = sets.filter((x) => x.key !== 'shirt') // the shirt set is in the hero
 // left edge that lines the track up with the 1240px content column
 const EDGE = 'max(5vw, 16px, calc((100vw - 1240px) / 2 + 5vw))'
 
@@ -125,10 +117,10 @@ function LookCard({ l }) {
   return (
     <div className="grid w-[min(78vw,500px)] flex-none gap-4">
       <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-[24px]">
-        <Art svg={figure(null, '#d9d3c9')} className="aspect-[3/4]" />
-        <Art svg={figure(l[2], '#d9d3c9')} className="aspect-[3/4]" />
+        <div className="relative"><Art src={l.before} pos={l.pos} alt={`Before: ${l.name}`} className="aspect-[3/4] bg-smoke" /><span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-medium text-[#1f1b17]">Before</span></div>
+        <div className="relative"><Art src={l.after} pos={l.pos} alt={`Try-on: ${l.name}`} className="aspect-[3/4] bg-smoke" /><span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-medium text-[#1f1b17]">After</span></div>
       </div>
-      <div className="flex justify-between border-t border-line pt-3 text-sm text-mute"><b className="font-medium text-cream">{l[0]}</b><span>{l[1]}</span></div>
+      <div className="flex justify-between border-t border-line pt-3 text-sm text-mute"><b className="font-medium text-cream">{l.name}</b><span>{l.category}</span></div>
     </div>
   )
 }
@@ -154,7 +146,7 @@ function Results() {
   const head = (
     <div className="mx-auto mb-10 grid max-w-[1240px] gap-5 px-[max(5vw,16px)] md:grid-cols-2 md:items-end">
       <h2 className="text-[clamp(38px,5vw,64px)]">Same person. Different wardrobe.</h2>
-      <p className="max-w-[32em] text-mute">Each pair starts from one photo of the wearer. Coats, tailoring, knitwear and dresses, worn the way they would actually fall.</p>
+      <p className="max-w-[32em] text-mute">Each pair starts from one photo of the wearer. Shirts, suits, knitwear, sarees and dresses, worn the way they would actually fall.</p>
     </div>
   )
   return (
@@ -163,13 +155,13 @@ function Results() {
         {head}
         <motion.div ref={track} style={{ ...(pinned ? { x } : {}), paddingLeft: EDGE, paddingRight: EDGE }}
           className={`flex gap-6 will-change-transform ${pinned ? 'w-max' : 'overflow-x-auto snap-x snap-mandatory'}`}>
-          {looks.map((l) => <div key={l[0]} className="flex-none snap-start"><LookCard l={l} /></div>)}
+          {looks.map((l) => <div key={l.key} className="flex-none snap-start"><LookCard l={l} /></div>)}
         </motion.div>
         <div className="mx-auto mt-8 flex w-full max-w-[1240px] items-center gap-6 px-[max(5vw,16px)]">
           {pinned && (
             <div className="h-px flex-1 bg-line" aria-hidden="true"><motion.div className="h-px bg-ember" style={{ width: bar }} /></div>
           )}
-          <p className="text-[13px] text-mute">Illustrations stand in for real results until the try-on engine is connected.</p>
+          <p className="text-[13px] text-mute">Real try-on results, each made from the before photo and one product image.</p>
         </div>
       </div>
     </section>
@@ -250,17 +242,17 @@ const tile = 'aspect-[3/4] h-full overflow-hidden rounded-xl'
 function IdentityPic() {
   return (
     <div className="flex h-full gap-2 [&>*:nth-child(4)]:hidden sm:[&>*:nth-child(4)]:block">
-      {[null, garments.trench, garments.knit, garments.slip].map((g, k) => <Art key={k} svg={figure(g, BG)} className={tile} />)}
+      {[set.shirt.before, set.shirt.after, set.gown.before, set.gown.after].map((src, k) => <Art key={k} src={src} pos={(k < 2 ? set.shirt : set.gown).pos} className={tile} />)}
     </div>
   )
 }
 function SourcesPic() {
-  const items = [[flatlay(garments.blazer, '#ffffff'), 'Product'], [flatlay(garments.oat, '#e9e1d6'), 'Flat lay'], [figure(garments.slip, BG), 'On model']]
+  const items = [[set.gown.garment, 'Product'], [set.shirt.garment, 'Flat lay'], [set.hoodie.after, 'On model']]
   return (
     <div className="flex h-full gap-2">
-      {items.map(([svg, label]) => (
+      {items.map(([src, label]) => (
         <div key={label} className="relative h-full">
-          <Art svg={svg} className={tile} />
+          <Art src={src} className={`${tile} bg-white`} />
           <span className="absolute inset-x-1 bottom-1 rounded-md bg-night/75 py-0.5 text-center text-[11px] backdrop-blur">{label}</span>
         </div>
       ))}
@@ -307,7 +299,7 @@ function PrivatePic() {
   return (
     <div className="flex h-full items-center gap-3">
       <div className="relative h-full">
-        <Art svg={figure(garments.trench, BG)} className={`${tile} blur-[6px]`} />
+        <Art src={set.knit.after} pos={set.knit.pos} className={`${tile} blur-[6px]`} />
         <span className="absolute inset-0 grid place-items-center">
           <span className="grid h-11 w-11 place-items-center rounded-full bg-cream text-night">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
@@ -321,9 +313,9 @@ function PrivatePic() {
 function HistoryPic() {
   return (
     <div className="relative h-full">
-      {[garments.charcoal, garments.knit, garments.trench].map((g, k) => (
+      {[set.navy, set.gown, set.suit].map((g, k) => (
         <div key={k} className="absolute top-0 h-full" style={{ left: k * 34, transform: `rotate(${(k - 1) * 6}deg)`, zIndex: k }}>
-          <Art svg={figure(g, BG)} className={`${tile} shadow-[0_10px_30px_-10px_rgba(60,45,30,.28)]`} />
+          <Art src={g.after} pos={g.pos} className={`${tile} shadow-[0_10px_30px_-10px_rgba(60,45,30,.28)]`} />
         </div>
       ))}
     </div>
@@ -387,9 +379,7 @@ function Uses() {
 }
 
 /* ---------- gallery: a fanned deck that opens with the scroll ---------- */
-const deck = [garments.charcoal, garments.slip, garments.oat, garments.trench, garments.column]
-const deckNames = ['Charcoal overcoat', 'Rust slip dress', 'Oat cardigan', 'Camel trench', 'Black column dress']
-const deckBgs = ['#e3ddd3', '#e9e1d6', '#dfe3e6', '#dcd6cc', '#e6e1d8']
+const deck = [set.waistcoat, set.tropical, set.saree, set.hoodie, set.knit]
 
 // one card: its spread follows the scroll exactly, so it can never fall behind
 function DeckCard({ g, i, o, open }) {
@@ -401,8 +391,8 @@ function DeckCard({ g, i, o, open }) {
       style={{ x, rotate, y, zIndex: 5 - Math.abs(o) }}>
       {/* inner layer: the hover lift, with its own quick timing both ways */}
       <motion.div className="relative origin-bottom" whileHover={{ y: -24, rotate: -o * 7 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-        <Art svg={figure(g, deckBgs[i])} className="aspect-[3/4] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-20px_rgba(60,45,30,.25)]" />
-        <figcaption className="absolute inset-x-2 bottom-2 truncate rounded-xl bg-night/85 px-2 py-1 text-center text-xs text-cream">{deckNames[i]}</figcaption>
+        <Art src={g.after} pos={g.pos} alt={`Try-on: ${g.name}`} className="aspect-[3/4] overflow-hidden rounded-[20px] bg-smoke shadow-[0_30px_60px_-20px_rgba(60,45,30,.25)]" />
+        <figcaption className="absolute inset-x-2 bottom-2 truncate rounded-xl bg-night/85 px-2 py-1 text-center text-xs text-cream">{g.name}</figcaption>
       </motion.div>
     </motion.figure>
   )

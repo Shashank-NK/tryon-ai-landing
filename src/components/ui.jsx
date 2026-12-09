@@ -26,7 +26,14 @@ export function Logo({ className = '' }) {
 }
 
 // Renders one of our own SVG illustrations (never user content).
-export function Art({ svg, className = '' }) {
+// A picture: either an inline SVG illustration (`svg`) or a photo (`src`, with optional object-position `pos`).
+export function Art({ svg, src, pos, alt = '', className = '', eager = false }) {
+  if (src) return (
+    <div className={className}>
+      <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false"
+        className="block h-full w-full select-none object-cover" style={pos ? { objectPosition: pos } : undefined} />
+    </div>
+  )
   return <div className={className} dangerouslySetInnerHTML={{ __html: svg }} />
 }
 

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { motion, AnimatePresence } from 'motion/react'
 import { useAuth, emailOk, passwordProblems } from '../lib/auth'
 import { Art, PreviewBanner } from '../components/ui'
-import { figure, garments } from '../lib/figure'
+import { set } from '../lib/samples'
 
 import AuroraBackground from '../components/AuroraBackground'
 
@@ -26,9 +26,9 @@ function Shell({ title, sub, children, foot }) {
         <div className="absolute inset-0 grid place-items-center p-12">
           <motion.div initial={{ opacity: 0, y: 16, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -4 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="relative w-[min(340px,70%)]">
-            <Art svg={figure(garments.blazer, '#e9e4dc')} className="aspect-[3/4] overflow-hidden rounded-[28px] shadow-[0_40px_100px_-20px_rgba(60,45,30,.28)]" />
+            <Art src={set.gown.after} pos={set.gown.pos} eager className="aspect-[3/4] overflow-hidden rounded-[28px] shadow-[0_40px_100px_-20px_rgba(60,45,30,.28)]" />
             <div className="glass absolute -bottom-6 -right-10 rounded-2xl px-4 py-3 text-sm">
-              <b className="block font-medium text-ember">Oversized blazer</b>Generated in 14 s
+              <b className="block font-medium text-ember">{set.gown.name}</b>Generated in 14 s
             </div>
           </motion.div>
         </div>

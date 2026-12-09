@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell'
 import { Art, Magnetic, PreviewBanner, Spot, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { figure, garments, models } from '../lib/figure'
+import { set } from '../lib/samples'
 import { HISTORY_KEY, PRODUCTS_KEY, sampleHistory, useStoredList, checkImage, thumb, download, fmtDate } from '../lib/store'
 
 // history rows: the person photo for "On me", or an "AI" tile for "On models" (no person photo)
@@ -113,8 +114,8 @@ export default function Dashboard() {
               <span className="mt-2 inline-flex items-center gap-2 font-medium text-ember">Try it on me <span className="transition-transform group-hover:translate-x-1">→</span></span>
             </div>
             <div className="mt-8 flex gap-3 sm:mt-0" aria-hidden="true">
-              {[null, garments.trench].map((g, i) => (
-                <Art key={i} svg={figure(g)} className={`aspect-[3/4] w-24 overflow-hidden rounded-2xl transition-transform duration-500 sm:w-28 ${i ? 'group-hover:-rotate-3 group-hover:-translate-y-2' : 'group-hover:rotate-3'}`} />
+              {[set.shirt.before, set.shirt.after].map((src, i) => (
+                <Art key={i} src={src} pos={set.shirt.pos} className={`aspect-[3/4] w-24 overflow-hidden rounded-2xl transition-transform duration-500 sm:w-28 ${i ? 'group-hover:-rotate-3 group-hover:-translate-y-2' : 'group-hover:rotate-3'}`} />
               ))}
             </div>
           </Link>
