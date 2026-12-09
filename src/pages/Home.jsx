@@ -1,6 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, useScroll, useTransform, useSpring, AnimatePresence, useReducedMotion } from 'motion/react'
 import Mirror from '../components/Mirror'
 import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
@@ -117,10 +117,16 @@ const looks = [
   ['Rib-knit cardigan', 'Knitwear', garments.knit],
   ['Rust slip dress', 'Dresses', garments.slip],
   ['Charcoal overcoat', 'Outerwear', garments.charcoal],
+  ['Oat cardigan', 'Knitwear', garments.oat],
+  ['Black blazer', 'Tailoring', garments.black],
+  ['Column dress', 'Dresses', garments.column],
 ]
+// left edge that lines the track up with the 1240px content column
+const EDGE = 'max(5vw, 16px, calc((100vw - 1240px) / 2 + 5vw))'
+
 function LookCard({ l }) {
   return (
-    <div className="grid w-[min(78vw,520px)] flex-none gap-4">
+    <div className="grid w-[min(78vw,500px)] flex-none gap-4">
       <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-[24px]">
         <Art svg={figure(null, '#d9d3c9')} className="aspect-[3/4]" />
         <Art svg={figure(l[2], '#d9d3c9')} className="aspect-[3/4]" />
@@ -139,8 +145,14 @@ function Results() {
     return () => window.removeEventListener('resize', m)
   }, [])
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
-  const pinned = !reduce && dist > 0
+  // hold still for the first and last 8% so the section settles before and after it slides
+  const raw = useTransform(scrollYProgress, [0.08, 0.92], [0, -dist], { clamp: true })
+  const x = useSpring(raw, { stiffness: 140, damping: 30, mass: 0.4 })
+  const bar = useTransform(scrollYProgress, [0.08, 0.92], ['0%', '100%'], { clamp: true })
+  // only pin when there's a real distance to travel; otherwise a normal swipeable row
+  const pinned = !reduce && dist > 240
+  // give the slide 1.4 px of page scroll per px of sideways travel, so it never feels like a nudge
+  const runway = Math.round(dist * 1.4)
 
   const head = (
     <div className="mx-auto mb-10 grid max-w-[1240px] gap-5 px-[max(5vw,16px)] md:grid-cols-2 md:items-end">
@@ -149,14 +161,19 @@ function Results() {
     </div>
   )
   return (
-    <section id="results" ref={wrap} className="relative bg-coal" style={{ height: pinned ? `calc(100vh + ${dist}px)` : 'auto' }}>
+    <section id="results" ref={wrap} className="relative bg-coal" style={{ height: pinned ? `calc(100vh + ${runway}px)` : 'auto' }}>
       <div className={pinned ? 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden' : 'py-24'}>
         {head}
-        <motion.div ref={track} style={pinned ? { x } : undefined}
-          className={`flex gap-6 px-[max(5vw,16px)] ${pinned ? 'w-max' : 'overflow-x-auto snap-x snap-mandatory'}`}>
-          {looks.map((l) => <div key={l[0]} className="snap-start"><LookCard l={l} /></div>)}
+        <motion.div ref={track} style={{ ...(pinned ? { x } : {}), paddingLeft: EDGE, paddingRight: EDGE }}
+          className={`flex gap-6 will-change-transform ${pinned ? 'w-max' : 'overflow-x-auto snap-x snap-mandatory'}`}>
+          {looks.map((l) => <div key={l[0]} className="flex-none snap-start"><LookCard l={l} /></div>)}
         </motion.div>
-        <p className="mx-auto mt-8 w-full max-w-[1240px] px-[max(5vw,16px)] text-[13px] text-mute">Illustrations stand in for real results until the try-on engine is connected.</p>
+        <div className="mx-auto mt-8 flex w-full max-w-[1240px] items-center gap-6 px-[max(5vw,16px)]">
+          {pinned && (
+            <div className="h-px flex-1 bg-line" aria-hidden="true"><motion.div className="h-px bg-ember" style={{ width: bar }} /></div>
+          )}
+          <p className="text-[13px] text-mute">Illustrations stand in for real results until the try-on engine is connected.</p>
+        </div>
       </div>
     </section>
   )
