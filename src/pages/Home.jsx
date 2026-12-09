@@ -4,9 +4,8 @@ import { motion, animate, useInView, useScroll, useTransform, useSpring, useMoti
 import Mirror from '../components/Mirror'
 import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
-import { figure, flatlay, garments } from '../lib/figure'
+import { figure, flatlay, garments, models } from '../lib/figure'
 import { scrollToId } from '../lib/smooth'
-
 import AuroraBackground from '../components/AuroraBackground'
 
 const BG = '#e9e4dc'
@@ -22,7 +21,7 @@ function Hero() {
       <div className="relative mx-auto grid w-full max-w-[1240px] items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div className="grid gap-7">
           <SplitWords text="Your style. Reimagined with AI." className="text-[clamp(52px,7.4vw,112px)] leading-[0.95]" delay={0.25} />
-          <Reveal delay={0.7}><p className="max-w-[34em] text-[17px] text-mute sm:text-lg">Experience your favourite outfits before you wear them. Upload your photo, choose an outfit and let AI do the rest.</p></Reveal>
+          <Reveal delay={0.7}><p className="max-w-[34em] text-[17px] text-mute sm:text-lg">Experience your favourite outfits before you wear them. Upload your photo and an outfit, or just the outfit and see it on AI models.</p></Reveal>
           <Reveal delay={0.85}>
             <div className="flex flex-wrap gap-3">
               <Magnetic><Link to="/signup" className="btn btn-solid">Try it now</Link></Magnetic>
@@ -177,6 +176,74 @@ function Results() {
   )
 }
 
+/* ---------- one garment, many models: pick a garment, four models wear it ---------- */
+const showcase = [
+  ['Rust slip dress', garments.slip, flatlay(garments.slip, '#ffffff')],
+  ['Camel trench', garments.trench, flatlay(garments.trench, '#ffffff')],
+  ['Sage knit', garments.knit, flatlay(garments.knit, '#ffffff')],
+]
+const showcaseBgs = ['#ece6dc', '#dfe3e6', '#e3d9cc', '#e9e1d6']
+function ModelsShowcase() {
+  const [pick, setPick] = useState(0)
+  const [name, g, flat] = showcase[pick]
+  return (
+    <section id="models" className="px-[max(5vw,16px)] py-[clamp(72px,10vw,140px)]">
+      <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center">
+        <div className="grid content-start gap-6">
+          <Reveal><span className="text-sm font-medium uppercase tracking-[0.14em] text-mute">New · No photo needed</span></Reveal>
+          <Reveal delay={0.05}><h2 className="text-[clamp(38px,5vw,64px)]">One garment. Many models.</h2></Reveal>
+          <Reveal delay={0.1}><p className="max-w-[30em] text-mute">Upload just the garment and we'll show it on up to four AI models, each with a different look. Pick a studio, street or editorial setting. Great for shop listings, and for seeing how a piece suits different people.</p></Reveal>
+          <Reveal delay={0.15}>
+            <div className="grid gap-2">
+              <span className="text-sm text-mute" id="showcase-label">Try a garment</span>
+              <div role="radiogroup" aria-labelledby="showcase-label" className="flex flex-wrap gap-2">
+                {showcase.map(([n, , f], i) => (
+                  <button key={n} type="button" role="radio" aria-checked={pick === i} onClick={() => setPick(i)}
+                    className={`flex cursor-pointer items-center gap-2 rounded-full border py-1 pl-1 pr-4 text-sm transition-colors ${pick === i ? 'border-cream bg-coal' : 'border-line hover:border-[#b9ae9e]'}`}>
+                    <Art svg={f} className="h-8 w-8 overflow-hidden rounded-full" />{n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={0.2}><Magnetic><Link to="/tryon?mode=models" className="btn btn-solid">Generate models</Link></Magnetic></Reveal>
+        </div>
+
+        <Reveal delay={0.1}>
+          <div className="grid items-center gap-4 sm:grid-cols-[120px_auto_minmax(0,1fr)]" aria-live="polite">
+            {/* the garment going in */}
+            <div className="mx-auto grid w-[120px] gap-2 text-center">
+              <AnimatePresence mode="wait">
+                <motion.div key={name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
+                  <Art svg={flat} className="aspect-square overflow-hidden rounded-2xl border border-line" />
+                </motion.div>
+              </AnimatePresence>
+              <span className="text-xs text-mute">Your garment</span>
+            </div>
+            <svg className="mx-auto h-6 w-6 rotate-90 text-mute sm:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            {/* four different models wearing it */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {models.slice(0, 4).map((m, i) => (
+                <div key={i} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-smoke">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div key={name} className="absolute inset-0"
+                      initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ opacity: 0 }}
+                      transition={{ duration: 0.7, delay: i * 0.08, ease: [0.65, 0, 0.35, 1] }}>
+                      <Art svg={figure(g, showcaseBgs[i], m)} className="h-full w-full" />
+                    </motion.div>
+                  </AnimatePresence>
+                  <span className="absolute left-2 top-2 rounded-full bg-night/85 px-2 py-0.5 text-[11px]">Model {i + 1}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-4 text-center text-xs text-mute sm:text-right">Sample illustrations. Real results are generated from your garment photo.</p>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 /* ---------- features: bento with pointer glow, one small picture per card ---------- */
 const tile = 'aspect-[3/4] h-full overflow-hidden rounded-xl'
 
@@ -312,7 +379,7 @@ function Uses() {
         <Reveal><h2 className="mb-12 max-w-[16em] text-[clamp(38px,5vw,64px)]">For people who dress, and brands that dress them.</h2></Reveal>
         <div className="grid gap-4 md:grid-cols-2">
           {card('For you', ['See a jacket on you before you check out', 'Keep every look in a private history', 'Download full-resolution images', 'Delete any photo, any time'], 'Start trying on', '/signup', true)}
-          {card('For brands', ['Upload product shots and generate on-model images', 'Organise results by product', 'Skip a reshoot for every colourway', 'One dashboard for your generations'], 'Open a business account', '/signup?type=business', false)}
+          {card('For brands', ['Show any product on up to four AI models', 'Organise results by product', 'Skip a reshoot for every colourway', 'One dashboard for your generations'], 'Open a business account', '/signup?type=business', false)}
         </div>
       </div>
     </section>
@@ -367,6 +434,7 @@ const qs = [
   ['What kind of photos should I upload?', 'One person, facing the camera, from the knees up or full body. For the garment, any clear product photo works: a shop listing, a flat lay or someone wearing it.'],
   ['Which clothes can I try on?', 'Tops, bottoms, dresses and outerwear. Shoes, bags and jewellery are not supported in this first version.'],
   ['What happens to my photos?', 'Your uploads and results are visible only to you. Photos are sent to our try-on provider only to create your image and are not used to train AI models. You can delete any upload or result from your dashboard.'],
+  ['Can I see a garment without uploading my photo?', 'Yes. Switch the studio to On models and upload just the garment. We show it on up to four AI models with different ages, skin tones, hair and builds, in a studio, street or editorial setting. The models are generated, not real people.'],
   ['How long does a try-on take?', 'Usually under 20 seconds. You can watch the progress and leave the page; the result is saved to your history.'],
   ['Is there a business plan?', 'Business accounts are available from day one, with a dashboard for product images and generated results. Team features and catalogue tools come later.'],
 ]
@@ -424,6 +492,7 @@ export default function Home() {
       <Strip />
       <How />
       <Results />
+      <ModelsShowcase />
       <Features />
       <Uses />
       <Gallery />

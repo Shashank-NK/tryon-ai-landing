@@ -5,7 +5,7 @@ import { Logo, Magnetic } from './ui'
 import { useAuth } from '../lib/auth'
 import { scrollToId } from '../lib/smooth'
 
-const sections = [['how', 'How it works'], ['results', 'Results'], ['features', 'Features'], ['faq', 'FAQ']]
+const sections = [['how', 'How it works'], ['results', 'Results'], ['models', 'AI models'], ['features', 'Features'], ['faq', 'FAQ']]
 
 export function Nav() {
   const { user } = useAuth()
@@ -80,7 +80,7 @@ export function Footer() {
         </div>
         <div>
           <h4 className="mb-3 font-medium text-cream">Product</h4>
-          <ul className="grid gap-2"><li><Link to="/tryon" className="hover:text-cream">Try-on studio</Link></li><li><Link to="/dashboard" className="hover:text-cream">Dashboard</Link></li></ul>
+          <ul className="grid gap-2"><li><Link to="/tryon" className="hover:text-cream">Try-on studio</Link></li><li><Link to="/tryon?mode=models" className="hover:text-cream">AI models</Link></li><li><Link to="/dashboard" className="hover:text-cream">Dashboard</Link></li></ul>
         </div>
         <div>
           <h4 className="mb-3 font-medium text-cream">Account</h4>

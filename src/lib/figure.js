@@ -2,8 +2,26 @@
 // They are replaced by real generated images once the FASHN integration is live.
 // Each function returns an SVG string built only from our own constants.
 
-const SKIN = '#c99a7a'
-const HAIR = '#2a1d17'
+// a "model" changes who wears the clothes: skin tone, hair colour and hair style
+export const models = [
+  { skin: '#c99a7a', hair: '#2a1d17', style: 'long' },
+  { skin: '#8d5a3b', hair: '#140d09', style: 'short' },
+  { skin: '#efc9a8', hair: '#a8743f', style: 'bun' },
+  { skin: '#5c3a25', hair: '#0d0806', style: 'bun' },
+  { skin: '#e0b089', hair: '#3b2416', style: 'short' },
+  { skin: '#b07a55', hair: '#5a3a24', style: 'long' },
+]
+const DEFAULT = models[0]
+
+function hairBack(style, HAIR) {
+  if (style !== 'long') return ''
+  return `<path d="M116 86 Q112 132 124 154 L136 150 Q126 120 128 90 Z" fill="${HAIR}"/><path d="M184 86 Q188 132 176 154 L164 150 Q174 120 172 90 Z" fill="${HAIR}"/>`
+}
+function hairTop(style, HAIR) {
+  if (style === 'short') return `<path d="M120 90 Q116 54 150 54 Q186 54 180 90 Q176 70 150 66 Q126 68 120 90 Z" fill="${HAIR}"/>`
+  const top = `<path d="M118 94 Q114 52 150 52 Q188 52 182 96 Q178 70 150 68 Q126 70 118 94 Z" fill="${HAIR}"/>`
+  return style === 'bun' ? `<circle cx="150" cy="48" r="15" fill="${HAIR}"/>` + top : top
+}
 
 export const garments = {
   trench: ['coat', '#c4976a', '#7a5532'],
@@ -36,7 +54,8 @@ function garmentShape(k, c, d) {
   return s
 }
 
-export function figure(g, bg = '#e9e4dc') {
+export function figure(g, bg = '#e9e4dc', model = DEFAULT) {
+  const { skin: SKIN, hair: HAIR, style } = model
   const garment = g ? garmentShape(...g) : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">
 <rect width="300" height="400" fill="${bg}"/><ellipse cx="150" cy="396" rx="120" ry="10" fill="#000" opacity=".08"/>
@@ -44,9 +63,9 @@ export function figure(g, bg = '#e9e4dc') {
 <path d="M100 150 Q150 136 200 150 L214 230 L196 236 L192 312 L108 312 L104 236 L86 230 Z" fill="#f1efea"/>
 <path d="M88 228 Q80 280 92 330 L106 328 Q100 280 104 236 Z" fill="${SKIN}"/><path d="M212 228 Q220 280 208 330 L194 328 Q200 280 196 236 Z" fill="${SKIN}"/>
 <rect x="138" y="112" width="24" height="36" rx="8" fill="${SKIN}"/>
-<path d="M116 86 Q112 132 124 154 L136 150 Q126 120 128 90 Z" fill="${HAIR}"/><path d="M184 86 Q188 132 176 154 L164 150 Q174 120 172 90 Z" fill="${HAIR}"/>
+${hairBack(style, HAIR)}
 <ellipse cx="150" cy="92" rx="30" ry="36" fill="${SKIN}"/>
-<path d="M118 94 Q114 52 150 52 Q188 52 182 96 Q178 70 150 68 Q126 70 118 94 Z" fill="${HAIR}"/>
+${hairTop(style, HAIR)}
 <path d="M136 90 h9 M156 90 h9" stroke="${HAIR}" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M144 110 Q150 114 156 110" stroke="#8a5a45" stroke-width="2" fill="none" stroke-linecap="round"/>
 ${garment}
 <circle cx="97" cy="332" r="8" fill="${SKIN}"/><circle cx="203" cy="332" r="8" fill="${SKIN}"/></svg>`

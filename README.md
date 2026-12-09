@@ -16,7 +16,18 @@ Canvas 2D (Aurora ribbons background) · React Router
 | `#/forgot`, `#/reset` | Password reset flow |
 | `#/dashboard` | Overview, recent looks, history, products (business accounts) |
 | `#/account`, `#/account/data` | Profile details; privacy and data deletion (opened from the profile menu, bottom left) |
-| `#/tryon` | Try-on studio: one person photo, up to 6 garments per message, a chat box for styling instructions, progress per look, download and restyle |
+| `#/tryon` | Studio, **On me**: one person photo, up to 6 garments per message, a chat box for styling instructions, progress per look, download and restyle |
+| `#/tryon?mode=models` | Studio, **On models**: garment only, 1–4 AI models per garment, studio / street / editorial setting, up to 3 garments per message |
+
+### Two AI jobs (Milestone 4)
+
+| Studio mode | FASHN model | Inputs |
+|---|---|---|
+| On me | Try-On Max (`tryon-max`) | person photo, garment photo, optional `prompt` |
+| On models | Product to Model (`product-to-model`) | garment photo, optional `prompt` describing the model, pose and setting; one job per model |
+
+Both return a job id to poll; both results are copied to Cloudinary because FASHN deletes outputs
+after 3 days. History rows carry `kind: 'tryon' | 'models'`.
 
 ## Preview mode
 

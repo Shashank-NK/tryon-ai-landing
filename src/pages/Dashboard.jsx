@@ -4,8 +4,16 @@ import { motion, AnimatePresence } from 'motion/react'
 import AppShell from '../components/AppShell'
 import { Art, Magnetic, PreviewBanner, Spot, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
-import { figure, garments } from '../lib/figure'
+import { figure, garments, models } from '../lib/figure'
 import { HISTORY_KEY, PRODUCTS_KEY, sampleHistory, useStoredList, checkImage, thumb, download, fmtDate } from '../lib/store'
+
+// history rows: the person photo for "On me", or an "AI" tile for "On models" (no person photo)
+function PersonThumb({ h, className }) {
+  return h.person
+    ? <img src={h.person} alt="" className={`${className} object-cover`} />
+    : <span className={`${className} grid place-items-center bg-smoke text-[10px] font-medium text-mute`} title="AI model">AI</span>
+}
+const KindTag = ({ h }) => <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-mute">{h.kind === 'models' ? 'On models' : 'On me'}</span>
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
 const rise = (i = 0) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: 0.06 * i, ease: [0.22, 1, 0.36, 1] } })
@@ -55,6 +63,7 @@ function Products({ toast }) {
               className="flex items-center gap-3 rounded-[20px] border border-line bg-coal p-3">
               <img src={p.img} alt="" className="h-16 w-16 flex-none rounded-xl object-cover" />
               <div className="min-w-0 flex-1"><div className="truncate font-medium">{p.name}</div><div className="text-sm text-mute">Added {fmtDate(p.ts)}</div></div>
+              <Link to="/tryon?mode=models" className="rounded-full px-3 py-2 text-sm text-mute hover:bg-cream/5 hover:text-cream">On models</Link>
               <Link to="/tryon" className="rounded-full px-3 py-2 text-sm text-mute hover:bg-cream/5 hover:text-cream">Try on</Link>
               <button onClick={() => setItems(items.filter((x) => x.id !== p.id))} className="cursor-pointer rounded-full px-3 py-2 text-sm text-mute hover:bg-cream/5 hover:text-cream" aria-label={`Remove ${p.name}`}>Remove</button>
             </motion.div>
@@ -95,16 +104,29 @@ export default function Dashboard() {
           ))}
         </motion.div>
 
-        <motion.div {...rise(2)}>
-          <Link to="/tryon" className="group relative grid overflow-hidden rounded-[32px] bg-gradient-to-br from-smoke via-coal to-night p-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-10">
+        {/* two ways into the studio: on yourself, or on AI models */}
+        <motion.div {...rise(2)} className="grid gap-4 lg:grid-cols-2">
+          <Link to="/tryon" className="group relative grid overflow-hidden rounded-[32px] bg-gradient-to-br from-smoke via-coal to-night p-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="grid gap-3">
-              <h2 className="text-[clamp(32px,4vw,48px)]">Try something on.</h2>
-              <p className="max-w-[30em] text-mute">Upload a photo of you and a garment. Your new look is ready in seconds.</p>
-              <span className="mt-2 inline-flex items-center gap-2 font-medium text-ember">Open the studio <span className="transition-transform group-hover:translate-x-1">→</span></span>
+              <h2 className="text-[clamp(30px,3.4vw,42px)]">Try something on.</h2>
+              <p className="max-w-[24em] text-mute">Upload a photo of you and a garment. Your new look is ready in seconds.</p>
+              <span className="mt-2 inline-flex items-center gap-2 font-medium text-ember">Try it on me <span className="transition-transform group-hover:translate-x-1">→</span></span>
             </div>
             <div className="mt-8 flex gap-3 sm:mt-0" aria-hidden="true">
               {[null, garments.trench].map((g, i) => (
-                <Art key={i} svg={figure(g)} className={`aspect-[3/4] w-28 overflow-hidden rounded-2xl transition-transform duration-500 sm:w-36 ${i ? 'group-hover:-rotate-3 group-hover:-translate-y-2' : 'group-hover:rotate-3'}`} />
+                <Art key={i} svg={figure(g)} className={`aspect-[3/4] w-24 overflow-hidden rounded-2xl transition-transform duration-500 sm:w-28 ${i ? 'group-hover:-rotate-3 group-hover:-translate-y-2' : 'group-hover:rotate-3'}`} />
+              ))}
+            </div>
+          </Link>
+          <Link to="/tryon?mode=models" className="group relative grid overflow-hidden rounded-[32px] border border-line bg-coal p-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="grid gap-3">
+              <h2 className="text-[clamp(30px,3.4vw,42px)]">Show it on models.</h2>
+              <p className="max-w-[24em] text-mute">Upload just a garment. See it worn by up to four different AI models.</p>
+              <span className="mt-2 inline-flex items-center gap-2 font-medium text-ember">Generate models <span className="transition-transform group-hover:translate-x-1">→</span></span>
+            </div>
+            <div className="mt-8 flex -space-x-6 sm:mt-0" aria-hidden="true">
+              {models.slice(1, 4).map((m, i) => (
+                <Art key={i} svg={figure(garments.slip, '#ece6dc', m)} className={`aspect-[3/4] w-20 overflow-hidden rounded-2xl border-2 border-coal transition-transform duration-500 sm:w-24 ${['group-hover:-rotate-6', 'group-hover:-translate-y-2', 'group-hover:rotate-6'][i]}`} />
               ))}
             </div>
           </Link>
@@ -119,7 +141,7 @@ export default function Dashboard() {
                 {history.slice(0, 8).map((h) => (
                   <motion.figure layout key={h.id} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="group m-0 grid gap-2">
                     <div className="relative overflow-hidden rounded-[20px] bg-smoke">
-                      <img src={h.result} alt={`Try-on: ${h.name}`} className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                      <img src={h.result} alt={h.kind === 'models' ? `AI model: ${h.name}` : `Try-on: ${h.name}`} className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                       {h.sample && <span className="absolute left-3 top-3 rounded-full bg-night/70 px-2.5 py-1 text-xs backdrop-blur">Sample</span>}
                       <div className="absolute inset-x-3 bottom-3 flex gap-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                         <button onClick={() => download(h.result, `tryon-${h.name.toLowerCase().replace(/\W+/g, '-')}.${h.result.startsWith('data:image/svg') ? 'svg' : 'jpg'}`)} className="flex-1 cursor-pointer rounded-full bg-cream py-2 text-sm font-medium text-night">Download</button>
@@ -140,13 +162,14 @@ export default function Dashboard() {
             <ul className="divide-y divide-line rounded-[24px] border border-line sm:hidden">
               {history.map((h) => (
                 <li key={h.id} className="flex items-start gap-3 p-4">
-                  <img src={h.person} alt="" className="h-14 w-11 flex-none rounded-md object-cover" />
+                  <PersonThumb h={h} className="h-14 w-11 flex-none rounded-md" />
                   <img src={h.garment} alt="" className="h-14 w-14 flex-none rounded-md object-cover" />
                   <div className="grid flex-1 gap-1 text-sm">
                     <span className="line-clamp-2 font-medium">{h.name}</span>
                     {h.prompt && !h.prompt.startsWith(h.name) && <span className="line-clamp-2 text-mute">{h.prompt}</span>}
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
                       {fmtDate(h.ts)}
+                      <KindTag h={h} />
                       <span className="rounded-full bg-[#e3f1e7] px-2 py-0.5 text-[#1e6b3a]">Completed</span>
                       <button className="ml-auto cursor-pointer hover:text-cream" onClick={() => remove(h.id)}>Delete</button>
                     </span>
@@ -156,12 +179,13 @@ export default function Dashboard() {
             </ul>
             <div className="hidden overflow-x-auto rounded-[24px] border border-line sm:block">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="text-mute"><tr className="border-b border-line">{['Look', 'Styling', 'Date', 'Status', ''].map((t) => <th key={t} className="px-5 py-3 font-normal">{t}</th>)}</tr></thead>
+                <thead className="text-mute"><tr className="border-b border-line">{['Look', 'Styling', 'Type', 'Date', 'Status', ''].map((t) => <th key={t} className="px-5 py-3 font-normal">{t}</th>)}</tr></thead>
                 <tbody>
                   {history.map((h) => (
                     <tr key={h.id} className="border-b border-line last:border-0 hover:bg-cream/[.03]">
-                      <td className="px-5 py-3"><div className="flex min-w-[200px] items-center gap-3"><img src={h.person} alt="" className="h-10 w-8 flex-none rounded-md object-cover" /><img src={h.garment} alt="" className="h-10 w-10 flex-none rounded-md object-cover" /><span className="line-clamp-2">{h.name}</span></div></td>
+                      <td className="px-5 py-3"><div className="flex min-w-[200px] items-center gap-3"><PersonThumb h={h} className="h-10 w-8 flex-none rounded-md" /><img src={h.garment} alt="" className="h-10 w-10 flex-none rounded-md object-cover" /><span className="line-clamp-2">{h.name}</span></div></td>
                       <td className="max-w-[260px] truncate px-5 py-3 text-mute">{h.prompt || 'None'}</td>
+                      <td className="whitespace-nowrap px-5 py-3"><KindTag h={h} /></td>
                       <td className="whitespace-nowrap px-5 py-3 text-mute">{fmtDate(h.ts)}</td>
                       <td className="px-5 py-3"><span className="rounded-full bg-[#e3f1e7] px-2.5 py-1 text-xs text-[#1e6b3a]">Completed</span></td>
                       <td className="px-5 py-3 text-right"><button className="cursor-pointer text-mute hover:text-cream" onClick={() => remove(h.id)}>Delete</button></td>
