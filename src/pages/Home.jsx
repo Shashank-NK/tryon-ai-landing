@@ -392,10 +392,8 @@ function Faq() {
 function Closing() {
   return (
     <section className="grain relative isolate overflow-hidden px-[max(5vw,16px)] py-[clamp(96px,14vw,200px)]">
-      <motion.div aria-hidden="true" className="absolute -z-10 h-[60vw] w-[60vw] rounded-full bg-ember/30 blur-[120px]" style={{ left: '50%', top: '10%' }}
-        animate={{ x: ['-60%', '-30%', '-60%'], y: ['0%', '20%', '0%'] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.div aria-hidden="true" className="absolute -z-10 h-[40vw] w-[40vw] rounded-full bg-[#d9cbb5]/50 blur-[120px]" style={{ left: '10%', top: '30%' }}
-        animate={{ x: ['0%', '30%', '0%'] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+      {/* same ribbons as the hero, so the page opens and closes with the same motion */}
+      <AuroraBackground className="-z-10" />
       <div className="mx-auto grid max-w-[1240px] justify-items-start gap-8">
         <Reveal><h2 className="max-w-[12em] text-[clamp(48px,7.5vw,112px)] leading-[0.95]">Your next outfit is one upload away.</h2></Reveal>
         <Reveal delay={0.15}>
