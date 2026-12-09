@@ -32,6 +32,7 @@ export default function AuroraBackground({ ground = '#f6f3ee', className = '' })
     }
 
     const draw = (t) => {
+      if (!W || !H) return // hidden (e.g. the login picture side on phones): nothing to draw
       px += (tx - px) * 0.05; py += (ty - py) * 0.05
       ctx.fillStyle = ground
       ctx.fillRect(0, 0, W, H)
@@ -80,6 +81,7 @@ export default function AuroraBackground({ ground = '#f6f3ee', className = '' })
     document.addEventListener('visibilitychange', onVis)
     const onMove = (e) => {
       const r = canvas.getBoundingClientRect()
+      if (!r.width || !r.height) return
       tx = (e.clientX - r.left) / r.width
       ty = (e.clientY - r.top) / r.height
     }

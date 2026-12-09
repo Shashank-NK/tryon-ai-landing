@@ -56,7 +56,9 @@ html.lenis, html.lenis body { height: auto; }
   .field label { font-size: 14px; color: var(--color-mute); }
   .input { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; background: #ffffff; border: 1px solid var(--color-line); color: var(--color-cream); font: 16px var(--font-sans); transition: border-color .2s, background .2s; }
   .input:hover { border-color: #b9ae9e; }
-  .input:focus { border-color: var(--color-cream); background: #ffffff; outline: none; }
+  .input { caret-color: var(--color-cream); }
+  /* a soft ring makes the focused field obvious on the light theme */
+  .input:focus { border-color: var(--color-cream); background: #ffffff; outline: none; box-shadow: 0 0 0 4px rgba(31, 27, 23, .10); }
   .input[aria-invalid="true"] { border-color: var(--color-danger); }
   .err { font-size: 13px; color: var(--color-danger); }
   

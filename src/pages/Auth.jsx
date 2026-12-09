@@ -55,6 +55,9 @@ function Submit({ busy, children }) {
   )
 }
 
+// on computers, open each form with the cursor already in its first field (phones skip this so the keyboard doesn't pop up)
+const fineMouse = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+
 const previewNote = 'Preview mode: accounts are kept only in this browser until the server is connected. No password is stored.'
 
 export function Login() {
@@ -81,7 +84,7 @@ export function Login() {
     <Shell title="Welcome back." sub="Log in to continue trying on."
       foot={<>New to TryOn AI? <Link to="/signup" className="text-cream underline underline-offset-4">Create an account</Link></>}>
       <form className="grid gap-5" onSubmit={submit} noValidate>
-        <Field id="email" label="Email" type="email" autoComplete="email" value={f.email} error={err.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <Field autoFocus={fineMouse} id="email" label="Email" type="email" autoComplete="email" value={f.email} error={err.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <div className="grid gap-2">
           <Field id="password" label="Password" type="password" autoComplete="current-password" value={f.password} error={err.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           <Link to="/forgot" className="justify-self-end text-sm text-mute hover:text-cream">Forgot password?</Link>
@@ -131,7 +134,7 @@ export function Signup() {
             </button>
           ))}
         </div>
-        <Field id="name" label="Full name" autoComplete="name" value={f.name} error={err.name} onChange={set('name')} />
+        <Field autoFocus={fineMouse} id="name" label="Full name" autoComplete="name" value={f.name} error={err.name} onChange={set('name')} />
         <AnimatePresence initial={false}>
           {f.type === 'business' && (
             // the form's 20px grid gap is cancelled with -20px margin while collapsed,
@@ -182,7 +185,7 @@ export function Forgot() {
           </motion.div>
         ) : (
           <motion.form key="f" className="grid gap-5" onSubmit={submit} noValidate exit={{ opacity: 0 }}>
-            <Field id="email" label="Email" type="email" autoComplete="email" value={email} error={err} onChange={(e) => setEmail(e.target.value)} />
+            <Field autoFocus={fineMouse} id="email" label="Email" type="email" autoComplete="email" value={email} error={err} onChange={(e) => setEmail(e.target.value)} />
             <Submit busy={busy}>Send reset link</Submit>
           </motion.form>
         )}
@@ -215,7 +218,7 @@ export function Reset() {
         </motion.div>
       ) : (
         <form className="grid gap-5" onSubmit={submit} noValidate>
-          <Field id="password" label="New password" type="password" autoComplete="new-password" value={f.password} error={err.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <Field autoFocus={fineMouse} id="password" label="New password" type="password" autoComplete="new-password" value={f.password} error={err.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           <Field id="confirm" label="Confirm new password" type="password" autoComplete="new-password" value={f.confirm} error={err.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />
           <Submit>Update password</Submit>
         </form>
