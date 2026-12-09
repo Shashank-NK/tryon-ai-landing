@@ -141,7 +141,7 @@ export function Signup() {
             // so the field opens and closes in one smooth motion with no jump at either end
             <motion.div initial={{ height: 0, opacity: 0, marginTop: -20 }} animate={{ height: 'auto', opacity: 1, marginTop: 0 }} exit={{ height: 0, opacity: 0, marginTop: -20 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <Field id="business" label="Business name" autoComplete="organization" value={f.business} error={err.business} onChange={set('business')} />
+              <Field autoFocus={fineMouse} id="business" label="Business name" autoComplete="organization" value={f.business} error={err.business} onChange={set('business')} />
             </motion.div>
           )}
         </AnimatePresence>
