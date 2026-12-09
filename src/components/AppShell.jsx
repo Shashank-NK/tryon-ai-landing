@@ -51,7 +51,7 @@ function ProfileMenu() {
         {open && (
           <motion.div role="menu" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="glass absolute right-0 top-full z-50 mt-2 w-64 origin-top-right rounded-2xl p-1.5 shadow-2xl lg:bottom-full lg:left-0 lg:right-auto lg:top-auto lg:mb-2 lg:mt-0 lg:w-full lg:origin-bottom">
+            className="absolute right-0 border border-line bg-coal top-full z-50 mt-2 w-64 origin-top-right rounded-2xl p-1.5 shadow-2xl lg:bottom-full lg:left-0 lg:right-auto lg:top-auto lg:mb-2 lg:mt-0 lg:w-full lg:origin-bottom">
             <div className="px-3 pb-2 pt-2.5">
               <div className="truncate text-sm font-medium">{user?.name}</div>
               <div className="truncate text-xs text-mute">{user?.email}</div>
