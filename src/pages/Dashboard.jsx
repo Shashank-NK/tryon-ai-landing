@@ -5,7 +5,7 @@ import AppShell from '../components/AppShell'
 import { Art, Magnetic, PreviewBanner, Spot, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { figure, garments, models } from '../lib/figure'
-import { set } from '../lib/samples'
+import { set, modelSets } from '../lib/samples'
 import { HISTORY_KEY, PRODUCTS_KEY, sampleHistory, useStoredList, checkImage, thumb, download, fmtDate } from '../lib/store'
 
 // history rows: the person photo for "On me", or an "AI" tile for "On models" (no person photo)
@@ -126,8 +126,8 @@ export default function Dashboard() {
               <span className="mt-2 inline-flex items-center gap-2 font-medium text-ember">Generate models <span className="transition-transform group-hover:translate-x-1">→</span></span>
             </div>
             <div className="mt-8 flex -space-x-6 sm:mt-0" aria-hidden="true">
-              {models.slice(1, 4).map((m, i) => (
-                <Art key={i} svg={figure(garments.slip, '#ece6dc', m)} className={`aspect-[3/4] w-20 overflow-hidden rounded-2xl border-2 border-coal transition-transform duration-500 sm:w-24 ${['group-hover:-rotate-6', 'group-hover:-translate-y-2', 'group-hover:rotate-6'][i]}`} />
+              {modelSets[0].models.map((src, i) => (
+                <Art key={i} src={src} className={`aspect-[3/4] w-20 overflow-hidden rounded-2xl border-2 border-coal transition-transform duration-500 sm:w-24 ${['group-hover:-rotate-6', 'group-hover:-translate-y-2', 'group-hover:rotate-6'][i]}`} />
               ))}
             </div>
           </Link>

@@ -23,3 +23,14 @@ export const sets = raw.map(([key, name, category, pos]) => ({
 }))
 
 export const set = Object.fromEntries(sets.map((s) => [s.key, s]))
+
+// One garment, many models: each garment worn by the same three AI models.
+export const modelSets = [
+  ['slip', 'Rust slip dress'],
+  ['trench', 'Camel trench'],
+  ['knit', 'Sage knit cardigan'],
+].map(([key, name], i) => ({
+  key, name,
+  garment: url(`models-${i + 1}-garment.jpg`),
+  models: [1, 2, 3].map((k) => url(`models-${i + 1}-${k}.jpg`)),
+}))

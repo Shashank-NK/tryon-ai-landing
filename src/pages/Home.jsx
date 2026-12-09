@@ -4,9 +4,8 @@ import { motion, animate, useInView, useScroll, useTransform, useSpring, useMoti
 import Mirror from '../components/Mirror'
 import { Footer } from '../components/Nav'
 import { Art, Magnetic, Reveal, SplitWords, Spot } from '../components/ui'
-import { figure, flatlay, garments, models } from '../lib/figure'
 import { scrollToId } from '../lib/smooth'
-import { set, sets } from '../lib/samples'
+import { set, sets, modelSets } from '../lib/samples'
 import AuroraBackground from '../components/AuroraBackground'
 
 const BG = '#e9e4dc'
@@ -169,15 +168,9 @@ function Results() {
 }
 
 /* ---------- one garment, many models: pick a garment, four models wear it ---------- */
-const showcase = [
-  ['Rust slip dress', garments.slip, flatlay(garments.slip, '#ffffff')],
-  ['Camel trench', garments.trench, flatlay(garments.trench, '#ffffff')],
-  ['Sage knit', garments.knit, flatlay(garments.knit, '#ffffff')],
-]
-const showcaseBgs = ['#ece6dc', '#dfe3e6', '#e3d9cc', '#e9e1d6']
 function ModelsShowcase() {
   const [pick, setPick] = useState(0)
-  const [name, g, flat] = showcase[pick]
+  const { name, garment, models: shots } = modelSets[pick]
   return (
     <section id="models" className="px-[max(5vw,16px)] py-[clamp(72px,10vw,140px)]">
       <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-center">
@@ -189,10 +182,10 @@ function ModelsShowcase() {
             <div className="grid gap-2">
               <span className="text-sm text-mute" id="showcase-label">Try a garment</span>
               <div role="radiogroup" aria-labelledby="showcase-label" className="flex flex-wrap gap-2">
-                {showcase.map(([n, , f], i) => (
+                {modelSets.map(({ name: n, garment: f }, i) => (
                   <button key={n} type="button" role="radio" aria-checked={pick === i} onClick={() => setPick(i)}
                     className={`flex cursor-pointer items-center gap-2 rounded-full border py-1 pl-1 pr-4 text-sm transition-colors ${pick === i ? 'border-cream bg-coal' : 'border-line hover:border-[#b9ae9e]'}`}>
-                    <Art svg={f} className="h-8 w-8 overflow-hidden rounded-full" />{n}
+                    <Art src={f} className="h-8 w-8 overflow-hidden rounded-full bg-white" />{n}
                   </button>
                 ))}
               </div>
@@ -207,21 +200,21 @@ function ModelsShowcase() {
             <div className="mx-auto grid w-[120px] gap-2 text-center">
               <AnimatePresence mode="wait">
                 <motion.div key={name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-                  <Art svg={flat} className="aspect-square overflow-hidden rounded-2xl border border-line" />
+                  <Art src={garment} eager className="aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-white" />
                 </motion.div>
               </AnimatePresence>
               <span className="text-xs text-mute">Your garment</span>
             </div>
             <svg className="mx-auto h-6 w-6 rotate-90 text-mute sm:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            {/* four different models wearing it */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {models.slice(0, 4).map((m, i) => (
+            {/* three different models wearing it */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {shots.map((src, i) => (
                 <div key={i} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-smoke">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div key={name} className="absolute inset-0"
                       initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ opacity: 0 }}
                       transition={{ duration: 0.7, delay: i * 0.08, ease: [0.65, 0, 0.35, 1] }}>
-                      <Art svg={figure(g, showcaseBgs[i], m)} className="h-full w-full" />
+                      <Art src={src} eager alt={`Model ${i + 1} wearing the ${name.toLowerCase()}`} className="h-full w-full" />
                     </motion.div>
                   </AnimatePresence>
                   <span className="absolute left-2 top-2 rounded-full bg-night/85 px-2 py-0.5 text-[11px]">Model {i + 1}</span>
@@ -229,7 +222,7 @@ function ModelsShowcase() {
               ))}
             </div>
           </div>
-          <p className="mt-4 text-center text-xs text-mute sm:text-right">Sample illustrations. Real results are generated from your garment photo.</p>
+          <p className="mt-4 text-center text-xs text-mute sm:text-right">Real results: one garment photo, three AI models.</p>
         </Reveal>
       </div>
     </section>
